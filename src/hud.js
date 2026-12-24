@@ -18,6 +18,8 @@ import { drawSplash, drawLaunchBanner, drawExitBanner, drawTitleBackdrop, drawTi
 import { VERSION } from './config.js';
 import { livingParts, shellUp } from './boss.js';
 import { activeMod } from './mods.js';
+import { N_, t as tr, locale } from './i18n.js';
+import { say } from './messages.js';
 
 // Everything a full-screen overlay covers: the playfield and the radar
 // band. Not the HUD, which stays readable under a menu.
@@ -154,7 +156,7 @@ export function drawHud(ctx, game, audio = {}) {
   // --- shield. The label carries the max, because healthbars move it and a
   // bar alone cannot show that its own ceiling changed.
   const boosted = p.shieldMax > SHIP.shieldMax;
-  text(ctx, boosted ? 'SHIELD ' + p.shieldMax : 'SHIELD', X.shield, L,
+  text(ctx, tr('SHIELD') + (boosted ? ' ' + p.shieldMax : ''), X.shield, L,
     boosted ? '#5fe08a' : COL.hudText);
   const segs = 10;
   const filled = Math.ceil(clamp(p.shield / p.shieldMax, 0, 1) * segs);
@@ -165,7 +167,7 @@ export function drawHud(ctx, game, audio = {}) {
   }
 
   // --- ships
-  text(ctx, 'SHIPS', X.ships, L);
+  text(ctx, tr('SHIPS'), X.ships, L);
   for (let i = 0; i < Math.max(0, p.lives); i++) {
     ctx.fillStyle = COL.cool;
     ctx.beginPath();
@@ -177,7 +179,7 @@ export function drawHud(ctx, game, audio = {}) {
   }
 
   // --- velocity and heading
-  text(ctx, 'VEL', X.vel, L);
+  text(ctx, tr('VEL'), X.vel, L);
   const spd = Math.abs(p.vx) / (SHIP.maxVX + (p.maxVXBonus || 0));
   ctx.fillStyle = '#1a212b';
   ctx.fillRect(X.vel, V + 1, 38, 9);
@@ -186,7 +188,7 @@ export function drawHud(ctx, game, audio = {}) {
   text(ctx, p.facing > 0 ? '>>' : '<<', X.vel + 42, V, COL.cool);
 
   // --- gun upgrade levels, two rows of pips
-  text(ctx, 'GUNS', X.guns, L);
+  text(ctx, tr('GUNS'), X.guns, L);
   for (let i = 0; i < p.gunCap; i++) {
     ctx.fillStyle = i < p.gunSpeed ? tint('gunspeed') : '#1a212b';
     ctx.fillRect(X.guns + i * 5, V + 1, 3, 4);
@@ -195,7 +197,7 @@ export function drawHud(ctx, game, audio = {}) {
   }
 
   // --- armory: three slots, the selected one lit
-  text(ctx, 'ARMORY', X.armory, L);   // key hints live on the title screen
+  text(ctx, tr('ARMORY'), X.armory, L);   // key hints live on the title screen
   const A = HUD_ARMORY;
   ARMORY.order.forEach((kind, i) => {
     const spec = ARMORY[kind];
@@ -205,7 +207,7 @@ export function drawHud(ctx, game, audio = {}) {
     ctx.fillStyle = sel ? '#1e2630' : '#13191f';
     ctx.fillRect(ax, V, A.slotW, 12);
     if (sel) { ctx.fillStyle = spec.colour; ctx.fillRect(ax, V, A.slotW, 1); }
-    text(ctx, spec.short, ax + A.pad, V + 2, n ? spec.colour : '#2b3440', FONT);
+    text(ctx, tr(spec.short), ax + A.pad, V + 2, n ? spec.colour : '#2b3440', FONT);
     text(ctx, String(n), ax + A.slotW - A.pad, V + 2,
       n ? COL.hudBright : '#2b3440', FONT, 'right');
   });
@@ -214,7 +216,7 @@ export function drawHud(ctx, game, audio = {}) {
   // The score, and whether it is currently worth anything.
   const standing = scoreStanding(game.score, netState(), game.best);
   const tell = scoreTell(standing, game.time || 0, !!setting('reduceFlash'));
-  text(ctx, 'SCORE', X.score, L, standing ? tell.colour : COL.hudText);
+  text(ctx, tr('SCORE'), X.score, L, standing ? tell.colour : COL.hudText);
   const wasAlpha = ctx.globalAlpha;
   ctx.globalAlpha = wasAlpha * tell.alpha;
   text(ctx, String(game.score).padStart(8, '0'), X.score, V, tell.colour);
@@ -230,25 +232,25 @@ export function drawHud(ctx, game, audio = {}) {
   const guns = game.level.turrets;
   const broken = guns.reduce((n, t) => n + (t.dead ? 1 : 0), 0);
   const all = broken === guns.length && guns.length > 0;
-  text(ctx, 'GUNS', X.prog, V, COL.hudText);
-  text(ctx, broken + '/' + guns.length, X.prog + 32, V, all ? '#5fe08a' : COL.hudBright);
+  text(ctx, tr('GUNS'), X.prog, V, COL.hudText);
+  text(ctx, broken + '/' + guns.length, X.prog + tr('GUNS').length * 6 + 8, V, all ? '#5fe08a' : COL.hudBright);
 
   const h = game.hullHaul;
   if (h) {
-    const bits = [h.coins + 'c'];
-    if (h.bars) bits.push(h.bars + 'b');
-    if (h.coffins) bits.push(h.coffins + 'f');
-    if (h.treasures) bits.push(h.treasures + 't');
+    const bits = [tr('{n}c', { n: h.coins })];
+    if (h.bars) bits.push(tr('{n}b', { n: h.bars }));
+    if (h.coffins) bits.push(tr('{n}f', { n: h.coffins }));
+    if (h.treasures) bits.push(tr('{n}t', { n: h.treasures }));
     text(ctx, bits.join(' '), X.prog + 92, V, '#ffd24a');
   }
 
   const net = netState();
   const flying = net.flying.length;
   if (net.online && flying > 0) {
-    text(ctx, flying === 1 ? '1 FLYING' : flying + ' FLYING', VIEW_W - 10, V + 12, COL.cool, FONT, 'right');
+    text(ctx, flying === 1 ? tr('1 FLYING') : tr('{n} FLYING', { n: flying }), VIEW_W - 10, V + 12, COL.cool, FONT, 'right');
   }
 
-  const sym = !audio.audio ? 'SND --' : audio.muted ? 'SND OFF' : 'SND ON';
+  const sym = !audio.audio ? tr('SND --') : audio.muted ? tr('SND OFF') : tr('SND ON');
   text(ctx, sym, VIEW_W - 64, V + 12, audio.muted ? COL.danger : COL.hudLine, FONT, 'right');
 
   if (setting('radar') && (game.state === 'play' || game.state === 'dying')) {
@@ -276,7 +278,7 @@ function drawBossBar(ctx, b) {
   const x = (VIEW_W - w) / 2;
   const plated = shellUp(b);
 
-  text(ctx, b.name, VIEW_W / 2, 8, COL.hudBright, FONT, 'center');
+  text(ctx, tr(b.name), VIEW_W / 2, 8, COL.hudBright, FONT, 'center');
 
   // --- the core, always shown; dim while it cannot be hurt
   ctx.fillStyle = '#10141b';
@@ -307,10 +309,10 @@ function drawBossBar(ctx, b) {
   }
 
   if (plated) {
-    text(ctx, 'ARMOUR HOLDING — ' + livingParts(b).length + '/' + b.parts.length + ' SECTIONS',
+    text(ctx, tr('ARMOUR HOLDING — {n} SECTIONS', { n: livingParts(b).length + '/' + b.parts.length }),
       VIEW_W / 2, 43, COL.warmHi, FONT, 'center');
   } else {
-    text(ctx, 'ARMOUR BREACHED — CORE EXPOSED', VIEW_W / 2, 43, COL.danger, FONT, 'center');
+    text(ctx, tr('ARMOUR BREACHED — CORE EXPOSED'), VIEW_W / 2, 43, COL.danger, FONT, 'center');
   }
 }
 
@@ -327,8 +329,8 @@ function drawToast(ctx, t) {
 function drawBanner(ctx, b) {
   const a = Math.min(1, b.t / 0.5) * Math.min(1, (b.max - b.t) / 0.25);
   ctx.globalAlpha = clamp(a, 0, 1);
-  text(ctx, b.text, VIEW_W / 2, 56, COL.hudBright, FONT_BIG, 'center');
-  if (b.sub) text(ctx, b.sub, VIEW_W / 2, 82, COL.cool, FONT, 'center');
+  text(ctx, say(b.text), VIEW_W / 2, 56, COL.hudBright, FONT_BIG, 'center');
+  if (b.sub) text(ctx, say(b.sub), VIEW_W / 2, 82, COL.cool, FONT, 'center');
   ctx.globalAlpha = 1;
 }
 
@@ -341,10 +343,10 @@ function ago(iso) {
   if (!iso) return '';
   const secs = (Date.now() - new Date(iso).getTime()) / 1000;
   if (!Number.isFinite(secs) || secs < 0) return '';
-  if (secs < 60) return 'JUST NOW';
-  if (secs < 3600) return Math.floor(secs / 60) + 'M AGO';
-  if (secs < 86400) return Math.floor(secs / 3600) + 'H AGO';
-  if (secs < 86400 * 30) return Math.floor(secs / 86400) + 'D AGO';
+  if (secs < 60) return tr('JUST NOW');
+  if (secs < 3600) return tr('{n}M AGO', { n: Math.floor(secs / 60) });
+  if (secs < 86400) return tr('{n}H AGO', { n: Math.floor(secs / 3600) });
+  if (secs < 86400 * 30) return tr('{n}D AGO', { n: Math.floor(secs / 86400) });
   return new Date(iso).toISOString().slice(2, 10);   // YY-MM-DD, eight characters like the rest
 }
 
@@ -360,9 +362,9 @@ export const BOARD_W = BOARD_COLW * 2 + BOARD_GAP;
 // the rows below them, which is what happened the first time this was
 // three ifs.
 export const BOARD_TITLES = {
-  pilots: ['TOP PILOTS', 'EACH PILOT\u2019S BEST RUN'],
-  runs: ['HIGH SCORES', 'BEST RUNS, HIGHEST FIRST'],
-  coop: ['CO-OP TOP TEN', 'TWO PILOTS, ONE SCORE'],
+  pilots: [N_('TOP PILOTS'), N_('EACH PILOT’S BEST RUN')],
+  runs: [N_('HIGH SCORES'), N_('BEST RUNS, HIGHEST FIRST')],
+  coop: [N_('CO-OP TOP TEN'), N_('TWO PILOTS, ONE SCORE')],
 };
 
 function drawBoard(ctx, x, y, rows = 10) {
@@ -374,27 +376,27 @@ function drawBoard(ctx, x, y, rows = 10) {
   // middle one lets a pilot hold several places, which the first hides;
   // the last has two names on every row and so cannot share either.
   const [head, sub] = BOARD_TITLES[net.board] || BOARD_TITLES.pilots;
-  text(ctx, head + '   [B]', x, y, COL.hudText, FONT);
-  text(ctx, sub, x + BOARD_W, y, COL.hudLine, FONT, 'right');
+  text(ctx, tr(head) + '   [B]', x, y, COL.hudText, FONT);
+  text(ctx, tr(sub), x + BOARD_W, y, COL.hudLine, FONT, 'right');
 
   if (!net.online) {
-    text(ctx, 'BACKEND UNREACHABLE — PLAYING OFFLINE', x, y + 16, COL.hudLine, FONT);
-    text(ctx, net.lastError || '', x, y + 29, COL.hudLine, FONT);
+    text(ctx, tr('BACKEND UNREACHABLE — PLAYING OFFLINE'), x, y + 16, COL.hudLine, FONT);
+    text(ctx, say(net.lastError), x, y + 29, COL.hudLine, FONT);
     return;
   }
   // The one network problem the player can fix. Said before the run
   // rather than after it, because finding out that a score cannot be
   // posted at the end of a campaign is the worst possible time.
   if (net.outdated) {
-    text(ctx, 'THIS BUILD IS TOO OLD TO POST A SCORE', x, y + 16, COL.warmHi, FONT);
-    text(ctx, 'RELOAD THE PAGE', x, y + 29, COL.warm, FONT);
+    text(ctx, tr('THIS BUILD IS TOO OLD TO POST A SCORE'), x, y + 16, COL.warmHi, FONT);
+    text(ctx, tr('RELOAD THE PAGE'), x, y + 29, COL.warm, FONT);
     return;
   }
   const me = net.player ? net.player.id : null;
   const list = coop ? net.coop : runs ? net.runs : net.top;
   if (!list.length) {
-    text(ctx, coop ? 'NO CO-OP RUNS YET — FIND A WINGMAN'
-      : 'NO RUNS YET — BE FIRST', x, y + 16, COL.hudLine, FONT);
+    text(ctx, coop ? tr('NO CO-OP RUNS YET — FIND A WINGMAN')
+      : tr('NO RUNS YET — BE FIRST'), x, y + 16, COL.hudLine, FONT);
     return;
   }
 
@@ -560,7 +562,7 @@ export function drawRadar(ctx, game) {
   const live = game.boss && !game.boss.dead;
   ctx.fillStyle = live ? '#5a1a22' : '#2a2030';
   ctx.fillRect(ax, R.topY, W - ax, R.h - 4);
-  text(ctx, 'BOSS', W - 3, R.laneY - 2, live ? '#ff8a92' : '#6b5563', FONT, 'right');
+  text(ctx, tr('BOSS'), W - 3, R.laneY - 2, live ? '#ff8a92' : '#6b5563', FONT, 'right');
 
   // --- what you can see, and where you are in it
   const vx0 = at(game.cam.x);
@@ -608,8 +610,8 @@ function drawLootClock(ctx, game) {
   ctx.fillStyle = left < 3 ? COL.danger : '#ffd24a';
   ctx.fillRect(x, y + 10, Math.round(w * Math.min(1, k)), 6);
 
-  text(ctx, 'WRECK OPEN', x + 2, y, COL.warmHi, FONT);
-  text(ctx, left.toFixed(1) + 'S   ENTER TO GO',
+  text(ctx, tr('WRECK OPEN'), x + 2, y, COL.warmHi, FONT);
+  text(ctx, tr('{n}S   ENTER TO GO', { n: left.toFixed(1) }),
     x + w - 2, y, left < 3 ? COL.danger : COL.hudText, FONT, 'right');
 }
 
@@ -627,8 +629,8 @@ export function drawDemoBadge(ctx, game) {
   ctx.fillStyle = COL.warmHi;
   ctx.fillRect(x, FIELD_H - 30, w, 1);
   ctx.fillRect(x, FIELD_H - 11, w, 1);
-  text(ctx, 'ATTRACT MODE', x + 8, FIELD_H - 26, COL.warmHi, FONT);
-  text(ctx, 'ANY KEY TO PLAY', x + w - 8, FIELD_H - 26, COL.hudText, FONT, 'right');
+  text(ctx, tr('ATTRACT MODE'), x + 8, FIELD_H - 26, COL.warmHi, FONT);
+  text(ctx, tr('ANY KEY TO PLAY'), x + w - 8, FIELD_H - 26, COL.hudText, FONT, 'right');
   ctx.restore();
 }
 
@@ -637,9 +639,9 @@ export function drawDemoBadge(ctx, game) {
 // a breakdown rather than a total.
 function drawBonus(ctx, game, x, y) {
   const b = game.bonus;
-  text(ctx, 'HULL BONUS', x, y, COL.warmHi, FONT);
+  text(ctx, tr('HULL BONUS'), x, y, COL.warmHi, FONT);
   if (!b) {
-    text(ctx, 'NOT RECORDED', x, y + 14, COL.hudLine, FONT);
+    text(ctx, tr('NOT RECORDED'), x, y + 14, COL.hudLine, FONT);
     return;
   }
   const W = 268;
@@ -649,24 +651,25 @@ function drawBonus(ctx, game, x, y) {
   b.lines.forEach((line, i) => {
     if (i >= shown) return;
     const on = line.points > 0;
-    text(ctx, line.label, x, ry, on ? COL.hudBright : COL.hudLine, FONT);
-    text(ctx, (on ? '+' : '') + line.points.toLocaleString(), x + W, ry,
+    text(ctx, tr(line.label), x, ry, on ? COL.hudBright : COL.hudLine, FONT);
+    text(ctx, (on ? '+' : '') + line.points.toLocaleString(locale()), x + W, ry,
       on ? '#5fe08a' : COL.hudLine, FONT, 'right');
     // The haul line names four kinds of loot and will not fit beside its own
     // number, so it gets the row underneath rather than running into it.
-    if (line.detail.length > 22) {
+    const detail = tr(line.detail);
+    if (detail.length > 22) {
       ry += 11;
-      text(ctx, line.detail, x + 10, ry, COL.hudLine, FONT);
+      text(ctx, detail, x + 10, ry, COL.hudLine, FONT);
     } else {
-      text(ctx, line.detail, x + 104, ry, on ? COL.hudText : COL.hudLine, FONT);
+      text(ctx, detail, x + 104, ry, on ? COL.hudText : COL.hudLine, FONT);
     }
     ry += 12;
   });
   if (shown >= b.lines.length) {
     ctx.fillStyle = COL.hudLine;
     ctx.fillRect(x, ry + 2, W, 1);
-    text(ctx, 'TOTAL', x, ry + 6, COL.warmHi, FONT);
-    text(ctx, '+' + b.total.toLocaleString(), x + W, ry + 6, COL.warmHi, FONT, 'right');
+    text(ctx, tr('TOTAL'), x, ry + 6, COL.warmHi, FONT);
+    text(ctx, '+' + b.total.toLocaleString(locale()), x + W, ry + 6, COL.warmHi, FONT, 'right');
   }
 }
 
@@ -705,15 +708,15 @@ function drawFit(ctx, game, x, y) {
   const W = L.colW * 2;
   // The airframe has a name, and it changes: the ship you launch on the
   // next hull is a different ship, and the overview is where you are told.
-  text(ctx, 'REFIT COMPLETE', x, y, COL.warmHi, FONT);
+  text(ctx, tr('REFIT COMPLETE'), x, y, COL.warmHi, FONT);
   text(ctx, markName(game.levelIndex + 1), x + W, y, COL.coolHi, FONT, 'right');
   const refit = [
-    ['SHIELD', String(p.shieldMax)],
-    ['ACCEL', '+' + Math.round((p.accelMul - 1) * 100) + '%'],
-    ['TOP SPEED', '+' + p.maxVXBonus],
-    ['GUN SPEED', p.gunSpeed + '/' + p.gunCap],
-    ['GUN SPREAD', p.gunBlaze + '/' + p.gunCap],
-    ['SHIPS', String(p.lives)],
+    [tr('SHIELD'), String(p.shieldMax)],
+    [tr('ACCEL'), '+' + Math.round((p.accelMul - 1) * 100) + '%'],
+    [tr('TOP SPEED'), '+' + p.maxVXBonus],
+    [tr('GUN SPEED'), p.gunSpeed + '/' + p.gunCap],
+    [tr('GUN SPREAD'), p.gunBlaze + '/' + p.gunCap],
+    [tr('SHIPS'), String(p.lives)],
   ];
   let ry = y + L.headGap;
   for (const [k, v] of refit) {
@@ -727,11 +730,11 @@ function drawFit(ctx, game, x, y) {
   const owned = ids.filter((id) => modLevel(game, id) > 0);
   const tiers = owned.reduce((a, id) => a + modLevel(game, id), 0);
   const allTiers = ids.reduce((a, id) => a + maxLevel(id), 0);
-  text(ctx, 'MODS FITTED  ' + tiers + '/' + allTiers,
+  text(ctx, tr('MODS FITTED  {n}', { n: tiers + '/' + allTiers }),
     x, ry, owned.length ? COL.warmHi : COL.hudLine, FONT);
   ry += L.headGap;
   if (!owned.length) {
-    text(ctx, 'NONE \u2014 E AT THE ARMOURER', x, ry, COL.hudLine, FONT);
+    text(ctx, tr('NONE — E AT THE ARMOURER'), x, ry, COL.hudLine, FONT);
     return;
   }
 
@@ -749,12 +752,15 @@ function drawFit(ctx, game, x, y) {
   });
   if (owned.length > slots) {
     const i = slots - 1;
-    text(ctx, '+' + (owned.length - shown.length) + ' MORE',
+    text(ctx, tr('+{n} MORE', { n: owned.length - shown.length }),
       x + L.colW, ry + (i % L.rows) * L.pitch, COL.hudLine, FONT);
   }
 }
 
 // The hull just cleared, which is one behind the index after advancing.
+// Guns and attackers have no names of their own, only ids.
+const kindNames = (ids) => ids.map((id) => tr(id.toUpperCase())).join(', ');
+
 const spec0 = (game) => game.specs[game.levelIndex];
 
 // Exported so a test can draw the overview with every mod fitted, which
@@ -782,11 +788,11 @@ export function drawScreen(ctx, game) {
 
     text(ctx, "RIVETS 'N RUIN", cx, 30, COL.hudBright,
       'bold 32px ui-monospace, Menlo, monospace', 'center');
-    text(ctx, 'SKIM THE HULL · BREAK THE GUNS · RUN IT THROUGH', cx, 70, COL.cool, FONT, 'center');
+    text(ctx, tr('SKIM THE HULL · BREAK THE GUNS · RUN IT THROUGH'), cx, 70, COL.cool, FONT, 'center');
 
     const mod = activeMod();
     if (mod) {
-      text(ctx, 'MOD: ' + mod.name.toUpperCase() + ' BY ' + mod.author.toUpperCase(),
+      text(ctx, tr('MOD: {name} BY {author}', { name: mod.name.toUpperCase(), author: mod.author.toUpperCase() }),
         cx, 84, COL.warmHi, FONT, 'center');
     }
 
@@ -802,7 +808,7 @@ export function drawScreen(ctx, game) {
     text(ctx, canLeft ? '<' : ' ', cx - 118, 104, canLeft ? COL.cool : '#20262e', FONT_BIG, 'center');
     text(ctx, canRight ? '>' : ' ', cx + 118, 104, canRight ? COL.cool : '#20262e', FONT_BIG, 'center');
     text(ctx, sel.name, cx, 104, COL.hudBright, FONT, 'center');
-    text(ctx, sel.subtitle, cx, 118, COL.hudText, FONT, 'center');
+    text(ctx, tr(sel.subtitle), cx, 118, COL.hudText, FONT, 'center');
     // On the name row, not the subtitle row. The subtitles run to 36
     // characters — "THE LAST NAME — FLAGSHIP OF THE LINE" — which is
     // 216px centred, and the counter at the old position was drawn
@@ -811,17 +817,17 @@ export function drawScreen(ctx, game) {
       cx + TITLE_HULL.countX, 104, COL.coolHi, FONT, 'right');
 
     ctx.globalAlpha = pulse;
-    text(ctx, 'ENTER TO LAUNCH', cx, 142, COL.warmHi, FONT, 'center');
+    text(ctx, tr('ENTER TO LAUNCH'), cx, 142, COL.warmHi, FONT, 'center');
     ctx.globalAlpha = 1;
 
     // --- one line of status, and one line of exits
     const bits = [];
-    if (net.online && net.player) bits.push('PILOT ' + net.player.name.toUpperCase());
-    bits.push('BEST ' + String(game.best).padStart(8, '0'));
-    if (game.unlocked > 0) bits.push('REACHED ' + game.specs[game.unlocked].name);
+    if (net.online && net.player) bits.push(tr('PILOT') + ' ' + net.player.name.toUpperCase());
+    bits.push(tr('BEST') + ' ' + String(game.best).padStart(8, '0'));
+    if (game.unlocked > 0) bits.push(tr('REACHED') + ' ' + game.specs[game.unlocked].name);
     text(ctx, bits.join('   ·   '), cx, 162, COL.hudLine, FONT, 'center');
-    text(ctx, 'H  HELP      O  SETTINGS      B  BOARD'
-      + (net.online && net.player ? '      N  RENAME' : ''),
+    text(ctx, tr('H  HELP      O  SETTINGS      B  BOARD')
+      + (net.online && net.player ? '      ' + tr('N  RENAME') : ''),
       cx, 178, COL.hudText, FONT, 'center');
 
     // The board gets a plate of its own: ten rows of small text over a
@@ -845,9 +851,9 @@ export function drawScreen(ctx, game) {
     const curTheme = THEMES[cur.theme] || THEMES.steel;
     const nextTheme = THEMES[next.theme] || THEMES.steel;
 
-    text(ctx, cur.name + ' CLEARED', cx, 12, COL.coolHi, FONT_BIG, 'center');
-    text(ctx, 'SCORE ' + String(game.score).padStart(8, '0')
-      + '    TIME ' + game.time.toFixed(1) + 'S', cx, 38, COL.hudText, FONT, 'center');
+    text(ctx, tr('{hull} CLEARED', { hull: cur.name }), cx, 12, COL.coolHi, FONT_BIG, 'center');
+    text(ctx, tr('SCORE') + ' ' + String(game.score).padStart(8, '0')
+      + '    ' + tr('TIME {n}S', { n: game.time.toFixed(1) }), cx, 38, COL.hudText, FONT, 'center');
 
     // --- the hulls, to scale against each other
     const BX = 110;
@@ -875,19 +881,19 @@ export function drawScreen(ctx, game) {
         dim ? COL.hudLine : COL.coolHi, FONT);
     };
 
-    row(68, cur, curTheme, 1, 'FLOWN: ' + cur.name, true);
-    row(100, next, nextTheme, grow, 'NEXT: ' + next.name, false);
+    row(68, cur, curTheme, 1, tr('FLOWN: {hull}', { hull: cur.name }), true);
+    row(100, next, nextTheme, grow, tr('NEXT: {hull}', { hull: next.name }), false);
 
     // --- what is new about it
     const newFoes = (next.foes || []).filter((f) => !(cur.foes || []).includes(f));
     const newTowers = (next.towers || []).filter((t) => !(cur.towers || []).includes(t));
     const bits = [
-      '+' + Math.round(next.length - cur.length).toLocaleString() + ' PX',
-      'TURRETS ' + cur.turretHp + ' \u2192 ' + next.turretHp + ' HP',
-      'TRAFFIC +' + Math.round((cur.interceptorSpawn / next.interceptorSpawn - 1) * 100) + '%',
+      '+' + Math.round(next.length - cur.length).toLocaleString(locale()) + ' PX',
+      tr('TURRETS {a} → {b} HP', { a: cur.turretHp, b: next.turretHp }),
+      tr('TRAFFIC') + ' +' + Math.round((cur.interceptorSpawn / next.interceptorSpawn - 1) * 100) + '%',
     ];
-    if (newTowers.length) bits.push('GUNS: ' + newTowers.join(', ').toUpperCase());
-    if (newFoes.length) bits.push('NEW: ' + newFoes.join(', ').toUpperCase());
+    if (newTowers.length) bits.push(tr('GUNS') + ': ' + kindNames(newTowers));
+    if (newFoes.length) bits.push(tr('NEW') + ': ' + kindNames(newFoes));
     text(ctx, bits.join('   \u00b7   '), cx, 120, COL.warmHi, FONT, 'center');
 
     // --- two columns: what the hull paid, and what the ship now is
@@ -897,33 +903,34 @@ export function drawScreen(ctx, game) {
     drawFit(ctx, game, RX, OVERVIEW.top);
 
     ctx.globalAlpha = pulse;
-    text(ctx, 'ENTER TO LAUNCH', cx, OVERVIEW.launch, COL.warmHi, FONT, 'center');
+    text(ctx, tr('ENTER TO LAUNCH'), cx, OVERVIEW.launch, COL.warmHi, FONT, 'center');
     ctx.globalAlpha = 1;
-    text(ctx, 'E  ARMOURER     ' + (game.coins || 0) + 'c   ' + (game.bars || 0) + 'b',
+    text(ctx, tr('E  ARMOURER') + '     ' + tr('{n}c', { n: game.coins || 0 })
+      + '   ' + tr('{n}b', { n: game.bars || 0 }),
       cx, OVERVIEW.armourer, '#ffd24a', FONT, 'center');
     return;
   }
 
   if (game.state === 'gameover') {
-    text(ctx, 'HULL LOST', cx, 34, COL.danger, FONT_BIG, 'center');
+    text(ctx, tr('HULL LOST'), cx, 34, COL.danger, FONT_BIG, 'center');
   } else {
-    text(ctx, 'CAMPAIGN COMPLETE', cx, 34, COL.coolHi, FONT_BIG, 'center');
-    text(ctx, 'EVERY HULL, END TO END', cx, 60, COL.cool, FONT, 'center');
+    text(ctx, tr('CAMPAIGN COMPLETE'), cx, 34, COL.coolHi, FONT_BIG, 'center');
+    text(ctx, tr('EVERY HULL, END TO END'), cx, 60, COL.cool, FONT, 'center');
   }
 
   const L = endLayout(game.state, rankLine(netState()));
-  text(ctx, 'SCORE ' + String(game.score).padStart(8, '0'), cx, L.score, COL.hudBright, FONT, 'center');
-  text(ctx, 'TIME ' + game.time.toFixed(1) + 'S    GUNS BROKEN ' + game.turretsKilled
-    + '    LOSSES ' + game.deaths, cx, L.stats, COL.hudText, FONT, 'center');
+  text(ctx, tr('SCORE') + ' ' + String(game.score).padStart(8, '0'), cx, L.score, COL.hudBright, FONT, 'center');
+  text(ctx, tr('TIME {n}S', { n: game.time.toFixed(1) }) + '    ' + tr('GUNS BROKEN') + ' ' + game.turretsKilled
+    + '    ' + tr('LOSSES') + ' ' + game.deaths, cx, L.stats, COL.hudText, FONT, 'center');
   if (game.coins || game.coffins) {
-    text(ctx, 'COINS ' + (game.coins || 0)
-      + (game.coffins ? '    GOLD COFFINS ' + game.coffins : ''),
+    text(ctx, tr('COINS') + ' ' + (game.coins || 0)
+      + (game.coffins ? '    ' + tr('GOLD COFFINS') + ' ' + game.coffins : ''),
       cx, L.coins, '#ffd24a', FONT, 'center');
   }
   drawRankLine(ctx, cx, L.rank);
 
   ctx.globalAlpha = pulse;
-  text(ctx, game.state === 'victory' ? 'ENTER TO RUN IT AGAIN' : 'ENTER TO FLY AGAIN',
+  text(ctx, game.state === 'victory' ? tr('ENTER TO RUN IT AGAIN') : tr('ENTER TO FLY AGAIN'),
     cx, L.prompt, COL.warmHi, FONT, 'center');
   ctx.globalAlpha = 1;
 
@@ -982,7 +989,7 @@ export function endLayout(state, line) {
 // answer is in.
 export function rankLine(net) {
   if (!net.online) {
-    return { head: 'RUN NOT RECORDED — BACKEND UNREACHABLE', colour: COL.danger, settled: true };
+    return { head: tr('RUN NOT RECORDED — BACKEND UNREACHABLE'), colour: COL.danger, settled: true };
   }
   if (net.rank && net.rank.position) {
     // A co-op rank is a place among co-op runs, not among pilots. The
@@ -995,7 +1002,8 @@ export function rankLine(net) {
     const pool = net.stats ? (pair ? net.stats.coopRuns : net.stats.players) : 0;
     const total = Math.max(pool || 0, net.rank.position);
     return {
-      head: `${pair ? 'YOU BOTH PLACE' : 'YOU PLACE'} ${net.rank.position} OF ${total}`,
+      head: tr(pair ? N_('YOU BOTH PLACE {n} OF {total}') : N_('YOU PLACE {n} OF {total}'),
+        { n: net.rank.position, total }),
       colour: COL.warmHi,
       settled: true,
     };
@@ -1006,7 +1014,7 @@ export function rankLine(net) {
   // backend that has gone away.
   if (net.submitState === 'posted-by-host') {
     return {
-      head: 'CO-OP RUN — THE OTHER PILOT IS POSTING IT',
+      head: tr('CO-OP RUN — THE OTHER PILOT IS POSTING IT'),
       colour: COL.cool,
       settled: true,
     };
@@ -1015,8 +1023,8 @@ export function rankLine(net) {
     // Say so. A refused run looked exactly like a slow network, which is
     // how a real 4.6-million run came to vanish without a word.
     return {
-      head: 'RUN NOT RECORDED',
-      sub: (net.submitError || 'the backend refused it').toUpperCase().slice(0, REASON_CHARS),
+      head: tr('RUN NOT RECORDED'),
+      sub: say(net.submitError || 'the backend refused it').toUpperCase().slice(0, REASON_CHARS),
       colour: COL.danger,
       settled: true,
     };
@@ -1024,9 +1032,9 @@ export function rankLine(net) {
   if (net.submitState === 'recorded') {
     // Recorded, but the rank has not come back yet (or there is no board
     // for this mod). Still an answer, so still not 'sending'.
-    return { head: 'RUN RECORDED', colour: COL.hudLine, settled: true };
+    return { head: tr('RUN RECORDED'), colour: COL.hudLine, settled: true };
   }
-  return { head: 'SENDING RUN...', colour: COL.hudLine, settled: false };
+  return { head: tr('SENDING RUN...'), colour: COL.hudLine, settled: false };
 }
 
 function drawRankLine(ctx, cx, y) {
@@ -1101,18 +1109,18 @@ function drawEnding(ctx, game) {
     const r = Math.min(1, (t - 4.2) / 0.5);
     if (r > 0) {
       ctx.globalAlpha = r;
-      text(ctx, 'ALL EIGHT HULLS RUN', cx, 24, COL.coolHi, FONT_BIG, 'center');
-      text(ctx, 'END TO END, EVERY ONE', cx, 52, COL.cool, FONT, 'center');
+      text(ctx, tr('ALL EIGHT HULLS RUN'), cx, 24, COL.coolHi, FONT_BIG, 'center');
+      text(ctx, tr('END TO END, EVERY ONE'), cx, 52, COL.cool, FONT, 'center');
 
       const lines = [
-        ['FINAL SCORE', String(game.score).padStart(8, '0')],
-        ['TOTAL TIME', game.runTime.toFixed(1) + 'S'],
-        ['GUNS BROKEN', String(game.turretsKilled)],
-        ['SHIPS LOST', String(game.deaths)],
-        ['COINS', String(game.coins || 0)],
-        ['GOLD BARS', String(game.bars || 0)],
-        ['COFFINS', String(game.coffins || 0)],
-        ['TREASURES', String(game.treasures || 0)],
+        [tr('FINAL SCORE'), String(game.score).padStart(8, '0')],
+        [tr('TOTAL TIME'), game.runTime.toFixed(1) + 'S'],
+        [tr('GUNS BROKEN'), String(game.turretsKilled)],
+        [tr('SHIPS LOST'), String(game.deaths)],
+        [tr('COINS'), String(game.coins || 0)],
+        [tr('GOLD BARS'), String(game.bars || 0)],
+        [tr('COFFINS'), String(game.coffins || 0)],
+        [tr('TREASURES'), String(game.treasures || 0)],
       ];
       lines.forEach(([k, v], i) => {
         const y = 80 + i * 14;
@@ -1123,7 +1131,7 @@ function drawEnding(ctx, game) {
 
       if (t > 6.6) {
         ctx.globalAlpha = r * (0.5 + 0.5 * Math.sin(t * 3));
-        text(ctx, 'ENTER', cx, 286, COL.warmHi, FONT, 'center');
+        text(ctx, tr('ENTER'), cx, 286, COL.warmHi, FONT, 'center');
       }
       ctx.globalAlpha = 1;
     }
@@ -1405,9 +1413,9 @@ export function drawShop(ctx, game, sel, note) {
   // The place, then the counter standing in it. The armourer keeps its
   // name — it is what the README and the end-of-hull screen call this —
   // but what you are looking at is the bay.
-  text(ctx, 'HANGAR', cx, L.titleY, COL.hudBright, FONT_BIG, 'center');
-  text(ctx, 'ARMOURER  ·  FIT, REARM AND REFUEL', cx, L.counterY, COL.cool, FONT, 'center');
-  text(ctx, 'COINS ' + (game.coins || 0) + '    GOLD BARS ' + (game.bars || 0),
+  text(ctx, tr('HANGAR'), cx, L.titleY, COL.hudBright, FONT_BIG, 'center');
+  text(ctx, tr('ARMOURER  ·  FIT, REARM AND REFUEL'), cx, L.counterY, COL.cool, FONT, 'center');
+  text(ctx, tr('COINS') + ' ' + (game.coins || 0) + '    ' + tr('GOLD BARS') + ' ' + (game.bars || 0),
     cx, L.purseY, '#ffd24a', FONT, 'center');
 
   const list = shopRows(game);
@@ -1439,7 +1447,7 @@ export function drawShop(ctx, game, sel, note) {
     // The unit, not just the number: 15 next to 2600 reads as a bargain
     // rather than as a different currency, which is exactly backwards.
     const price = !r.available ? 'MAX'
-      : r.currency === 'bars' ? r.cost + 'b' : String(r.cost);
+      : r.currency === 'bars' ? tr('{n}b', { n: r.cost }) : String(r.cost);
     text(ctx, price, x + L.priceDX, y,
       !r.available ? '#2b3440'
         : r.affordable ? (r.currency === 'bars' ? '#ffc93a' : '#ffd24a')
@@ -1450,7 +1458,7 @@ export function drawShop(ctx, game, sel, note) {
   if (cur) text(ctx, cur.blurb, cx, L.blurbY, COL.hudLine, FONT, 'center');
   if (note) text(ctx, note, cx, L.noteY, '#5fe08a', FONT, 'center');
 
-  text(ctx, 'ARROWS CHOOSE    ENTER BUY    E / ESC LEAVE',
+  text(ctx, tr('ARROWS CHOOSE    ENTER BUY    E / ESC LEAVE'),
     cx, L.footerY, COL.hudText, FONT, 'center');
 }
 
@@ -1471,13 +1479,13 @@ export function keyLabel(code) {
   if (code.startsWith('Key')) return code.slice(3);
   if (code.startsWith('Digit')) return code.slice(5);
   if (code.startsWith('Numpad')) return 'NUM ' + code.slice(6);
-  if (code.startsWith('Arrow')) return code.slice(5).toUpperCase();
   const named = {
-    Space: 'SPACE', Enter: 'ENTER', Escape: 'ESC', Slash: '/',
-    BracketRight: ']', BracketLeft: '[', ShiftLeft: 'L SHIFT', ShiftRight: 'R SHIFT',
-    ControlLeft: 'L CTRL', ControlRight: 'R CTRL', AltLeft: 'L ALT', AltRight: 'R ALT',
+    ArrowLeft: tr('LEFT'), ArrowRight: tr('RIGHT'), ArrowUp: tr('UP'), ArrowDown: tr('DOWN'),
+    Space: tr('SPACE'), Enter: 'ENTER', Escape: 'ESC', Slash: '/',
+    BracketRight: ']', BracketLeft: '[', ShiftLeft: tr('L SHIFT'), ShiftRight: tr('R SHIFT'),
+    ControlLeft: tr('L CTRL'), ControlRight: tr('R CTRL'), AltLeft: tr('L ALT'), AltRight: tr('R ALT'),
     Minus: '-', Equal: '=', Comma: ',', Period: '.', Semicolon: ';', Quote: "'",
-    Backquote: '`', Backslash: '\\', Tab: 'TAB', Backspace: 'BKSP',
+    Backquote: '`', Backslash: '\\', Tab: 'TAB', Backspace: tr('BKSP'),
   };
   return named[code] || code.toUpperCase();
 }
@@ -1488,8 +1496,8 @@ export function drawControls(ctx, sel, awaiting, note) {
   ctx.fillRect(0, 0, VIEW_W, SCREEN_H);
   const cx = VIEW_W / 2;
 
-  text(ctx, 'CONTROLS', cx, 16, COL.hudBright, FONT_BIG, 'center');
-  text(ctx, 'CHOOSE A ROW, PRESS ENTER, THEN PRESS THE KEY YOU WANT',
+  text(ctx, tr('CONTROLS'), cx, 16, COL.hudBright, FONT_BIG, 'center');
+  text(ctx, tr('CHOOSE A ROW, PRESS ENTER, THEN PRESS THE KEY YOU WANT'),
     cx, 44, COL.cool, FONT, 'center');
 
   const perCol = Math.ceil(BINDABLE.length / 2);
@@ -1504,16 +1512,16 @@ export function drawControls(ctx, sel, awaiting, note) {
       ctx.fillStyle = awaiting ? COL.warmHi : COL.cool;
       ctx.fillRect(x - 8, y - 3, 2, 13);
     }
-    text(ctx, label, x, y, on ? COL.hudBright : COL.hudText, FONT);
+    text(ctx, tr(label), x, y, on ? COL.hudBright : COL.hudText, FONT);
     const waiting = awaiting === action;
-    text(ctx, waiting ? 'PRESS A KEY' : keyLabel(keyFor(action)),
+    text(ctx, waiting ? tr('PRESS A KEY') : keyLabel(keyFor(action)),
       x + L.keyDX, y, waiting ? COL.warmHi : (on ? COL.coolHi : COL.cool), FONT);
   });
 
-  if (note) text(ctx, note, cx, L.noteY, COL.warmHi, FONT, 'center');
+  if (note) text(ctx, tr(note), cx, L.noteY, COL.warmHi, FONT, 'center');
   text(ctx, awaiting
-    ? 'PRESS A KEY TO BIND IT        ESC  LEAVE IT ALONE'
-    : 'UP / DOWN  CHOOSE    ENTER  REBIND    R  RESET ALL    O / ESC  BACK',
+    ? tr('PRESS A KEY TO BIND IT        ESC  LEAVE IT ALONE')
+    : tr('UP / DOWN  CHOOSE    ENTER  REBIND    R  RESET ALL    O / ESC  BACK'),
   cx, L.footerY, COL.hudText, FONT, 'center');
 }
 
@@ -1550,21 +1558,21 @@ export function drawHelp(ctx, page, where = {}) {
   const pages = HELP;
   const p = pages[Math.max(0, Math.min(pages.length - 1, page))];
 
-  text(ctx, p.title, cx, 14, COL.hudBright, FONT_BIG, 'center');
-  text(ctx, p.sub, cx, 40, COL.cool, FONT, 'center');
+  text(ctx, tr(p.title), cx, 14, COL.hudBright, FONT_BIG, 'center');
+  text(ctx, tr(p.sub), cx, 40, COL.cool, FONT, 'center');
 
   let y = HELP_LAYOUT.top;
   for (const row of p.rows) {
     if (row.head) {
       y += HELP_LAYOUT.headGap;
-      text(ctx, row.head, HELP_LAYOUT.keyX, y, COL.warmHi, FONT);
+      text(ctx, tr(row.head), HELP_LAYOUT.keyX, y, COL.warmHi, FONT);
       ctx.fillStyle = COL.hudLine;
       ctx.fillRect(HELP_LAYOUT.keyX, y + 11, VIEW_W - HELP_LAYOUT.keyX * 2, 1);
       y += HELP_LAYOUT.headPitch;
       continue;
     }
-    text(ctx, row.k, HELP_LAYOUT.keyX, y, COL.coolHi, FONT);
-    text(ctx, row.v, HELP_LAYOUT.valX, y, COL.hudText, FONT);
+    text(ctx, tr(row.k), HELP_LAYOUT.keyX, y, COL.coolHi, FONT);
+    text(ctx, tr(row.v), HELP_LAYOUT.valX, y, COL.hudText, FONT);
     y += HELP_LAYOUT.pitch;
   }
 
@@ -1581,9 +1589,9 @@ export function drawHelp(ctx, page, where = {}) {
 // point of knowing the game is still running, and a test cannot read a
 // string off a canvas.
 export function helpFooter(where = {}) {
-  const keys = 'LEFT / RIGHT  PAGE   \u00b7   H / ESC  BACK';
-  if (where.running) return `${keys}   \u00b7   CO-OP: THE RUN IS STILL FLYING`;
-  if (where.paused) return `${keys}   \u00b7   THE RUN IS PAUSED`;
+  const keys = tr('LEFT / RIGHT  PAGE   ·   H / ESC  BACK');
+  if (where.running) return `${keys}   ·   ${tr('CO-OP: THE RUN IS STILL FLYING')}`;
+  if (where.paused) return `${keys}   ·   ${tr('THE RUN IS PAUSED')}`;
   return keys;
 }
 
@@ -1593,89 +1601,89 @@ export const HELP_PAGES = () => HELP.length;
 // footer is invisible from anywhere but the page itself.
 export const HELP = [
   {
-    title: 'CONTROLS',
-    sub: 'EVERYTHING THE SHIP ANSWERS TO',
+    title: N_('CONTROLS'),
+    sub: N_('EVERYTHING THE SHIP ANSWERS TO'),
     rows: [
-      { head: 'FLYING' },
-      { k: 'ARROWS / WASD', v: 'Thrust. There is no brake; you have inertia' },
-      { k: 'REVERSE THRUST', v: 'Flips the ship. The guns fire whichever way it faces' },
-      { head: 'FIGHTING' },
-      { k: 'Z / SPACE', v: 'Cannon' },
-      { k: 'X / SHIFT', v: 'Fire the selected ordnance' },
-      { k: 'C', v: 'Cycle bomb / grenade / missile' },
-      { k: '1  2  3', v: 'Select one of them directly' },
-      { head: 'EVERYTHING ELSE' },
-      { k: 'ENTER', v: 'Launch, advance, buy' },
-      { k: 'E', v: 'The armourer, between hulls' },
-      { k: 'P / ESC', v: 'Pause' },
-      { k: 'Q', v: 'Quit the run — it is still recorded' },
-      { k: 'R', v: 'Restart' },
-      { k: 'M / T', v: 'Mute \u00b7 next tune' },
-      { k: 'B', v: 'Cycle the board: top pilots, best runs, co-op' },
-      { k: 'O', v: 'Settings' },
-      { k: 'H', v: 'These pages. In flight too — it pauses the run' },
+      { head: N_('FLYING') },
+      { k: N_('ARROWS / WASD'), v: N_('Thrust. There is no brake; you have inertia') },
+      { k: N_('REVERSE THRUST'), v: N_('Flips the ship. The guns fire whichever way it faces') },
+      { head: N_('FIGHTING') },
+      { k: N_('Z / SPACE'), v: N_('Cannon') },
+      { k: N_('X / SHIFT'), v: N_('Fire the selected ordnance') },
+      { k: N_('C'), v: N_('Cycle bomb / grenade / missile') },
+      { k: N_('1  2  3'), v: N_('Select one of them directly') },
+      { head: N_('EVERYTHING ELSE') },
+      { k: N_('ENTER'), v: N_('Launch, advance, buy') },
+      { k: N_('E'), v: N_('The armourer, between hulls') },
+      { k: N_('P / ESC'), v: N_('Pause') },
+      { k: N_('Q'), v: N_('Quit the run — it is still recorded') },
+      { k: N_('R'), v: N_('Restart') },
+      { k: N_('M / T'), v: N_('Mute · next tune') },
+      { k: N_('B'), v: N_('Cycle the board: top pilots, best runs, co-op') },
+      { k: N_('O'), v: N_('Settings') },
+      { k: N_('H'), v: N_('These pages. In flight too — it pauses the run') },
     ],
   },
   {
-    title: 'THE RUN',
-    sub: 'WHAT A HULL ASKS OF YOU',
+    title: N_('THE RUN'),
+    sub: N_('WHAT A HULL ASKS OF YOU'),
     rows: [
-      { head: 'THE OBJECTIVE' },
-      { k: 'ONE DIRECTION', v: 'Fly to the far end of the hull' },
-      { k: 'THE ARENA', v: 'A boss guards it, and the camera pins' },
-      { k: 'THE WAY OUT', v: 'Break the boss and the ship runs out through it' },
-      { head: 'WHAT PAYS' },
-      { k: 'GUNS BROKEN', v: 'Paid on the fraction of the hull you cleared' },
-      { k: 'SHIPS LEFT', v: 'Paid per ship still in the hangar' },
-      { k: 'NO LOSSES', v: 'Paid for a hull flown without losing one' },
-      { k: 'THE HAUL', v: 'A share of everything you picked up' },
-      { head: 'WHAT COSTS' },
-      { k: 'SCRAPING', v: 'The hull itself hurts, in proportion to speed' },
-      { k: 'LOSING A SHIP', v: 'Every weapon addon since the last refit' },
-      { k: 'A LASER GATE', v: 'Cannot be flown through. Shoot the emitter' },
+      { head: N_('THE OBJECTIVE') },
+      { k: N_('ONE DIRECTION'), v: N_('Fly to the far end of the hull') },
+      { k: N_('THE ARENA'), v: N_('A boss guards it, and the camera pins') },
+      { k: N_('THE WAY OUT'), v: N_('Break the boss and the ship runs out through it') },
+      { head: N_('WHAT PAYS') },
+      { k: N_('GUNS BROKEN'), v: N_('Paid on the fraction of the hull you cleared') },
+      { k: N_('SHIPS LEFT'), v: N_('Paid per ship still in the hangar') },
+      { k: N_('NO LOSSES'), v: N_('Paid for a hull flown without losing one') },
+      { k: N_('THE HAUL'), v: N_('A share of everything you picked up') },
+      { head: N_('WHAT COSTS') },
+      { k: N_('SCRAPING'), v: N_('The hull itself hurts, in proportion to speed') },
+      { k: N_('LOSING A SHIP'), v: N_('Every weapon addon since the last refit') },
+      { k: N_('A LASER GATE'), v: N_('Cannot be flown through. Shoot the emitter') },
     ],
   },
   {
-    title: 'READING THE SCREEN',
-    sub: 'THE RADAR, THE LOOT AND THE THINGS SHOOTING AT YOU',
+    title: N_('READING THE SCREEN'),
+    sub: N_('THE RADAR, THE LOOT AND THE THINGS SHOOTING AT YOU'),
     rows: [
-      { head: 'THE RADAR STRIP' },
-      { k: 'TOP AND BOTTOM', v: 'The hull, as a silhouette' },
-      { k: 'THE LANE', v: 'Loot: coins dim, bars and coffins taller' },
-      { k: 'FULL-HEIGHT MARK', v: 'Treasure. Worth turning round for' },
-      { k: 'COLOURED TICKS', v: 'Guns, in their own colour. Dim once broken' },
-      { k: 'DIAMONDS', v: 'Minibosses. Hollow ones have not arrived yet' },
-      { k: 'PINK BARS', v: 'Laser gates' },
-      { head: 'WHAT IS SHOOTING' },
-      { k: 'A WHITE PLATE', v: 'A warder. Shots bounce off the front' },
-      { k: 'A FACETED BUBBLE', v: 'A deflector. Put damage through it' },
-      { k: 'A LENGTHENING LINE', v: 'A lancer, about to charge down it' },
-      { k: 'A PINK MISSILE', v: 'It follows. Out-turn it, or shoot it down' },
-      { k: 'A BRIGHT PLATE', v: 'A mirror. It sends your shots back. Flank it' },
-      { k: 'A LIT WIRE', v: 'A chainer pair. The wire hurts; kill either end' },
+      { head: N_('THE RADAR STRIP') },
+      { k: N_('TOP AND BOTTOM'), v: N_('The hull, as a silhouette') },
+      { k: N_('THE LANE'), v: N_('Loot: coins dim, bars and coffins taller') },
+      { k: N_('FULL-HEIGHT MARK'), v: N_('Treasure. Worth turning round for') },
+      { k: N_('COLOURED TICKS'), v: N_('Guns, in their own colour. Dim once broken') },
+      { k: N_('DIAMONDS'), v: N_('Minibosses. Hollow ones have not arrived yet') },
+      { k: N_('PINK BARS'), v: N_('Laser gates') },
+      { head: N_('WHAT IS SHOOTING') },
+      { k: N_('A WHITE PLATE'), v: N_('A warder. Shots bounce off the front') },
+      { k: N_('A FACETED BUBBLE'), v: N_('A deflector. Put damage through it') },
+      { k: N_('A LENGTHENING LINE'), v: N_('A lancer, about to charge down it') },
+      { k: N_('A PINK MISSILE'), v: N_('It follows. Out-turn it, or shoot it down') },
+      { k: N_('A BRIGHT PLATE'), v: N_('A mirror. It sends your shots back. Flank it') },
+      { k: N_('A LIT WIRE'), v: N_('A chainer pair. The wire hurts; kill either end') },
     ],
   },
   {
-    title: 'FLYING IT WELL',
-    sub: 'WHAT THE HULL REWARDS, ONCE YOU CAN STAY ALIVE',
+    title: N_('FLYING IT WELL'),
+    sub: N_('WHAT THE HULL REWARDS, ONCE YOU CAN STAY ALIVE'),
     rows: [
-      { head: 'MOMENTUM IS THE GAME' },
-      { k: 'COAST, DO NOT HOLD', v: 'Horizontal drag is low. Tap and glide' },
-      { k: 'STOP BEFORE YOU TURN', v: 'Reverse thrust brakes first, then flips' },
-      { k: 'HEIGHT IS SAFETY', v: 'Most fire comes from the surfaces. The lane is calm' },
-      { head: 'PICK YOUR FIGHTS' },
-      { k: 'GUNS PAY TWICE', v: 'Score now, and the sweep bonus at the dock' },
-      { k: 'KILL WARDENS FIRST', v: 'Their neighbours take nothing while they live' },
-      { k: 'OUTRUN A MINIBOSS', v: 'You are allowed to. Count the cost of stopping' },
-      { k: 'LEAVE THE LAST GUN', v: 'If a hull is killing you, the bonus is not worth it' },
-      { head: 'THE ECONOMY' },
-      { k: 'BANK BETWEEN HULLS', v: 'Coins and bars survive the run and the tab' },
-      { k: 'BARS BUY SYSTEMS', v: 'The permanent mods cost bars, not coins' },
-      { k: 'TWO MODS BEAT FIVE', v: 'A tier III changes a run. Five tier Is do not' },
-      { k: 'SWEEP THE WRECK', v: 'A dead boss sheds its hold for ten seconds' },
-      { head: 'WHEN IT GOES WRONG' },
-      { k: 'A LEECH IS TIMED', v: 'It lets go. Keep flying rather than panicking' },
-      { k: 'SHIELD UNDER A THIRD', v: 'Break off. A refill is 40 and the hull is full of them' },
+      { head: N_('MOMENTUM IS THE GAME') },
+      { k: N_('COAST, DO NOT HOLD'), v: N_('Horizontal drag is low. Tap and glide') },
+      { k: N_('STOP BEFORE YOU TURN'), v: N_('Reverse thrust brakes first, then flips') },
+      { k: N_('HEIGHT IS SAFETY'), v: N_('Most fire comes from the surfaces. The lane is calm') },
+      { head: N_('PICK YOUR FIGHTS') },
+      { k: N_('GUNS PAY TWICE'), v: N_('Score now, and the sweep bonus at the dock') },
+      { k: N_('KILL WARDENS FIRST'), v: N_('Their neighbours take nothing while they live') },
+      { k: N_('OUTRUN A MINIBOSS'), v: N_('You are allowed to. Count the cost of stopping') },
+      { k: N_('LEAVE THE LAST GUN'), v: N_('If a hull is killing you, the bonus is not worth it') },
+      { head: N_('THE ECONOMY') },
+      { k: N_('BANK BETWEEN HULLS'), v: N_('Coins and bars survive the run and the tab') },
+      { k: N_('BARS BUY SYSTEMS'), v: N_('The permanent mods cost bars, not coins') },
+      { k: N_('TWO MODS BEAT FIVE'), v: N_('A tier III changes a run. Five tier Is do not') },
+      { k: N_('SWEEP THE WRECK'), v: N_('A dead boss sheds its hold for ten seconds') },
+      { head: N_('WHEN IT GOES WRONG') },
+      { k: N_('A LEECH IS TIMED'), v: N_('It lets go. Keep flying rather than panicking') },
+      { k: N_('SHIELD UNDER A THIRD'), v: N_('Break off. A refill is 40 and the hull is full of them') },
     ],
   },
 ];
@@ -1714,12 +1722,12 @@ export function drawSettings(ctx, game, sel, wipe = {}) {
   ctx.fillRect(0, 0, VIEW_W, SCREEN_H);
   const cx = VIEW_W / 2;
 
-  text(ctx, 'SETTINGS', cx, 16, COL.hudBright, FONT_BIG, 'center');
+  text(ctx, tr('SETTINGS'), cx, 16, COL.hudBright, FONT_BIG, 'center');
   // The group heading replaces a row of section header per group: it costs
   // nothing on a list that scrolls, and it says where you are.
   const here = DEFS[sel];
   if (here && here.group) {
-    text(ctx, here.group, cx, SETTINGS_LAYOUT.groupY, COL.cool, FONT, 'center');
+    text(ctx, tr(here.group), cx, SETTINGS_LAYOUT.groupY, COL.cool, FONT, 'center');
   }
   // One line carries both "where am I" and "there is more": a pair of
   // arrow rows above and below the list said the same thing in two more
@@ -1740,7 +1748,7 @@ export function drawSettings(ctx, game, sel, wipe = {}) {
       ctx.fillStyle = COL.cool;
       ctx.fillRect(96, y - 3, 2, 15);
     }
-    text(ctx, d.label, 110, y, on ? COL.hudBright : COL.hudText, FONT);
+    text(ctx, tr(d.label), 110, y, on ? COL.hudBright : COL.hudText, FONT);
 
     const value = display(d, d.kind === 'tune' ? TUNES[setting('tune')].name : null);
     const vx = VIEW_W - 110;
@@ -1753,30 +1761,30 @@ export function drawSettings(ctx, game, sel, wipe = {}) {
       ctx.fillRect(vx - w, y + 1, Math.round(w * (setting(d.id) - d.min) / (d.max - d.min)), 8);
       text(ctx, value, vx + 6, y, on ? COL.hudBright : COL.hudText, FONT);
     } else {
-      const lit = value !== 'OFF';
+      const lit = value !== tr('OFF');
       text(ctx, (on ? '< ' : '  ') + value + (on ? ' >' : ''), vx, y,
         lit ? (on ? COL.coolHi : COL.cool) : COL.hudLine, FONT, 'right');
     }
   });
 
-  if (here) text(ctx, here.help, cx, SETTINGS_LAYOUT.helpY, COL.hudLine, FONT, 'center');
+  if (here) text(ctx, tr(here.help), cx, SETTINGS_LAYOUT.helpY, COL.hudLine, FONT, 'center');
 
-  text(ctx, 'UP / DOWN  CHOOSE      LEFT / RIGHT  CHANGE',
+  text(ctx, tr('UP / DOWN  CHOOSE      LEFT / RIGHT  CHANGE'),
     cx, SETTINGS_LAYOUT.footer, COL.hudText, FONT, 'center');
   // Two irreversible keys, so each names exactly what it takes before
   // it takes it. The full reset says "new pilot" because that is the
   // part people do not expect: the account goes with it, or the best
   // score syncs back down and the reset was not one.
   if (wipe.wipeArmed === 'hangar') {
-    text(ctx, 'K AGAIN TO CLEAR THE HANGAR — COINS AND MODS, GONE',
+    text(ctx, tr('K AGAIN TO CLEAR THE HANGAR — COINS AND MODS, GONE'),
       cx, SETTINGS_LAYOUT.footer2, COL.danger, FONT, 'center');
   } else if (wipe.wipeArmed === 'all') {
-    text(ctx, 'F AGAIN TO START OVER — COINS, MODS, BEST, HULLS, PILOT',
+    text(ctx, tr('F AGAIN TO START OVER — COINS, MODS, BEST, HULLS, PILOT'),
       cx, SETTINGS_LAYOUT.footer2, COL.danger, FONT, 'center');
   } else if (wipe.wipeNote) {
-    text(ctx, wipe.wipeNote, cx, SETTINGS_LAYOUT.footer2, COL.warmHi, FONT, 'center');
+    text(ctx, tr(wipe.wipeNote), cx, SETTINGS_LAYOUT.footer2, COL.warmHi, FONT, 'center');
   } else {
-    text(ctx, 'C  CONTROLS    R  DEFAULTS    K  HANGAR    F  START OVER    O / ESC  BACK',
+    text(ctx, tr('C  CONTROLS    R  DEFAULTS    K  HANGAR    F  START OVER    O / ESC  BACK'),
       cx, SETTINGS_LAYOUT.footer2, COL.hudText, FONT, 'center');
   }
 }
@@ -1785,22 +1793,22 @@ export function drawQuitPrompt(ctx, game) {
   ctx.fillStyle = 'rgba(4,6,10,0.82)';
   ctx.fillRect(0, 0, VIEW_W, SCREEN_H);
   const cx = VIEW_W / 2;
-  text(ctx, 'ABANDON THE RUN?', cx, 118, COL.danger, FONT_BIG, 'center');
-  text(ctx, 'SCORE ' + String(game.score).padStart(8, '0')
-    + '    HULL ' + game.level.spec.name, cx, 150, COL.hudText, FONT, 'center');
-  text(ctx, 'THE RUN WILL BE RECORDED', cx, 166, COL.hudLine, FONT, 'center');
+  text(ctx, tr('ABANDON THE RUN?'), cx, 118, COL.danger, FONT_BIG, 'center');
+  text(ctx, tr('SCORE') + ' ' + String(game.score).padStart(8, '0')
+    + '    ' + tr('HULL') + ' ' + game.level.spec.name, cx, 150, COL.hudText, FONT, 'center');
+  text(ctx, tr('THE RUN WILL BE RECORDED'), cx, 166, COL.hudLine, FONT, 'center');
   const pulse = 0.55 + 0.45 * Math.sin(game.stateT * 5);
   ctx.globalAlpha = pulse;
-  text(ctx, 'Y   QUIT TO TITLE', cx, 198, COL.warmHi, FONT, 'center');
+  text(ctx, tr('Y   QUIT TO TITLE'), cx, 198, COL.warmHi, FONT, 'center');
   ctx.globalAlpha = 1;
-  text(ctx, 'N   KEEP FLYING', cx, 214, COL.cool, FONT, 'center');
+  text(ctx, tr('N   KEEP FLYING'), cx, 214, COL.cool, FONT, 'center');
 }
 
 export function drawPaused(ctx) {
   ctx.fillStyle = 'rgba(4,6,10,0.7)';
   ctx.fillRect(0, 0, VIEW_W, SCREEN_H);
-  text(ctx, 'PAUSED', VIEW_W / 2, 150, COL.hudBright, FONT_BIG, 'center');
-  text(ctx, 'P TO RESUME', VIEW_W / 2, 180, COL.hudText, FONT, 'center');
+  text(ctx, tr('PAUSED'), VIEW_W / 2, 150, COL.hudBright, FONT_BIG, 'center');
+  text(ctx, tr('P TO RESUME'), VIEW_W / 2, 180, COL.hudText, FONT, 'center');
 }
 
 // The other end has gone quiet.
@@ -1821,8 +1829,8 @@ export function drawCoopStalled(ctx) {
   ctx.fillRect(0, 120, VIEW_W, 1);
   ctx.fillRect(0, 183, VIEW_W, 1);
   ctx.restore();
-  text(ctx, 'WAITING FOR THE OTHER PILOT', cx, 136, COL.warmHi, FONT, 'center');
-  text(ctx, 'THEIR GAME HAS STOPPED SENDING — IT MAY BE IN A BACKGROUND TAB',
+  text(ctx, tr('WAITING FOR THE OTHER PILOT'), cx, 136, COL.warmHi, FONT, 'center');
+  text(ctx, tr('THEIR GAME HAS STOPPED SENDING — IT MAY BE IN A BACKGROUND TAB'),
     cx, 158, COL.hudLine, FONT, 'center');
 }
 
@@ -1872,7 +1880,7 @@ export function drawMateHud(ctx, game, coop = {}) {
   const lx = M.x + M.pad;
   // Which ship it is, from our own side rather than absolutely: the
   // host is flying the first ship, so its partner is the second one.
-  const label = coop.side === 'guest' ? '1ST PILOT' : '2ND PILOT';
+  const label = coop.side === 'guest' ? tr('1ST PILOT') : tr('2ND PILOT');
   text(ctx, label, lx, M.y + 4, held ? COL.warmHi : COL.hudText);
 
   // Spare hulls, as the same triangles the main HUD uses for its own.
@@ -1910,9 +1918,9 @@ export function drawMateHud(ctx, game, coop = {}) {
   // they are not the same thing to the pilot reading it.
   const right = M.x + M.w - M.pad;
   if (held) {
-    text(ctx, 'WAITING', right, sy - 1, COL.warmHi, FONT, 'right');
+    text(ctx, tr('WAITING'), right, sy - 1, COL.warmHi, FONT, 'right');
   } else if (!mate.alive) {
-    text(ctx, 'DOWN', right, sy - 1, COL.danger, FONT, 'right');
+    text(ctx, tr('DOWN'), right, sy - 1, COL.danger, FONT, 'right');
   } else {
     text(ctx, String(Math.round(mate.shield)), right, sy - 1, COL.hudLine, FONT, 'right');
   }
@@ -1940,16 +1948,16 @@ export function drawCoopHold(ctx, coop, secondsLeft) {
   ctx.fillRect(0, 191, VIEW_W, 1);
   ctx.restore();
 
-  text(ctx, mine ? 'RECONNECTING' : 'THE RUN IS HELD', cx, 126, COL.warmHi, FONT_BIG, 'center');
+  text(ctx, mine ? tr('RECONNECTING') : tr('THE RUN IS HELD'), cx, 126, COL.warmHi, FONT_BIG, 'center');
   text(ctx, mine
-    ? 'YOUR CONNECTION DROPPED — GETTING BACK INTO THE GAME'
-    : 'THE OTHER PILOT DROPPED OUT — THEIR SHIP IS WAITING FOR THEM',
+    ? tr('YOUR CONNECTION DROPPED — GETTING BACK INTO THE GAME')
+    : tr('THE OTHER PILOT DROPPED OUT — THEIR SHIP IS WAITING FOR THEM'),
   cx, 156, COL.hudText, FONT, 'center');
   // Counted down rather than up: what the pilot wants to know is how
   // much longer this can go on, not how long it has.
   text(ctx, secondsLeft > 0
-    ? `GIVING UP IN ${secondsLeft}s`
-    : 'GIVING UP', cx, 176, COL.hudLine, FONT, 'center');
+    ? tr('GIVING UP IN {n}s', { n: secondsLeft })
+    : tr('GIVING UP'), cx, 176, COL.hudLine, FONT, 'center');
 }
 
 // --- somebody chose to leave
@@ -1972,11 +1980,11 @@ export function drawCoopQuit(ctx, coop) {
   ctx.fillRect(0, 191, VIEW_W, 1);
   ctx.restore();
 
-  text(ctx, 'THE GAME IS ENDING', cx, 126, COL.danger, FONT_BIG, 'center');
-  text(ctx, 'THE FIRST PILOT QUIT — THEY WERE RUNNING THE GAME',
+  text(ctx, tr('THE GAME IS ENDING'), cx, 126, COL.danger, FONT_BIG, 'center');
+  text(ctx, tr('THE FIRST PILOT QUIT — THEY WERE RUNNING THE GAME'),
     cx, 156, COL.hudText, FONT, 'center');
   const n = Math.max(1, Math.ceil(coop.endIn || 0));
-  text(ctx, `BACK TO THE TITLE IN ${n}`, cx, 176, COL.warmHi, FONT, 'center');
+  text(ctx, tr('BACK TO THE TITLE IN {n}', { n }), cx, 176, COL.warmHi, FONT, 'center');
 }
 
 // --- the co-op screen
@@ -2001,44 +2009,44 @@ export function drawCoop(ctx, coop, online) {
   const cx = VIEW_W / 2;
   const L = COOP_LAYOUT;
 
-  text(ctx, 'CO-OP', cx, L.titleY, COL.hudBright, FONT_BIG, 'center');
-  text(ctx, 'TWO PILOTS, ONE HULL, ONE SCREEN', cx, L.subY, COL.cool, FONT, 'center');
+  text(ctx, tr('CO-OP'), cx, L.titleY, COL.hudBright, FONT_BIG, 'center');
+  text(ctx, tr('TWO PILOTS, ONE HULL, ONE SCREEN'), cx, L.subY, COL.cool, FONT, 'center');
 
   if (!online) {
-    text(ctx, 'THE BACKEND IS UNREACHABLE', cx, L.bodyTop + 20, COL.warmHi, FONT, 'center');
-    text(ctx, 'CO-OP NEEDS IT TO PAIR THE TWO OF YOU', cx, L.bodyTop + 42,
+    text(ctx, tr('THE BACKEND IS UNREACHABLE'), cx, L.bodyTop + 20, COL.warmHi, FONT, 'center');
+    text(ctx, tr('CO-OP NEEDS IT TO PAIR THE TWO OF YOU'), cx, L.bodyTop + 42,
       COL.hudLine, FONT, 'center');
-    text(ctx, 'ESC  BACK', cx, L.footY, COL.hudLine, FONT, 'center');
+    text(ctx, tr('ESC  BACK'), cx, L.footY, COL.hudLine, FONT, 'center');
     return;
   }
 
   if (coop.phase === 'off' || coop.phase === 'ended') {
     let y = L.bodyTop;
-    text(ctx, 'H   HOST A GAME', cx, y, COL.hudBright, FONT, 'center');
+    text(ctx, tr('H   HOST A GAME'), cx, y, COL.hudBright, FONT, 'center');
     y += L.pitch;
-    text(ctx, 'you get a code; read it to the other pilot', cx, y, COL.hudLine, FONT, 'center');
+    text(ctx, tr('you get a code; read it to the other pilot'), cx, y, COL.hudLine, FONT, 'center');
     y += L.pitch + 8;
-    text(ctx, 'J   JOIN A GAME', cx, y, COL.hudBright, FONT, 'center');
+    text(ctx, tr('J   JOIN A GAME'), cx, y, COL.hudBright, FONT, 'center');
     y += L.pitch;
-    text(ctx, 'type the code the other pilot gives you', cx, y, COL.hudLine, FONT, 'center');
+    text(ctx, tr('type the code the other pilot gives you'), cx, y, COL.hudLine, FONT, 'center');
     if (coop.error) {
-      text(ctx, coop.error.toUpperCase(), cx, y + L.pitch + 10, COL.danger, FONT, 'center');
+      text(ctx, say(coop.error).toUpperCase(), cx, y + L.pitch + 10, COL.danger, FONT, 'center');
     }
   } else if (coop.phase === 'opening') {
-    text(ctx, 'CONNECTING…', cx, L.bodyTop + 20, COL.cool, FONT, 'center');
+    text(ctx, tr('CONNECTING…'), cx, L.bodyTop + 20, COL.cool, FONT, 'center');
   } else if (coop.phase === 'waiting') {
-    text(ctx, coop.side === 'host' ? 'YOUR CODE' : 'JOINING', cx, L.bodyTop, COL.cool, FONT, 'center');
+    text(ctx, coop.side === 'host' ? tr('YOUR CODE') : tr('JOINING'), cx, L.bodyTop, COL.cool, FONT, 'center');
     // The one thing on this screen that matters, at the size of the
     // thing that matters.
     text(ctx, coop.code, cx, L.codeY, COL.warmHi, FONT_BIG, 'center');
-    text(ctx, 'WAITING FOR THE OTHER PILOT', cx, L.codeY + 46, COL.hudLine, FONT, 'center');
+    text(ctx, tr('WAITING FOR THE OTHER PILOT'), cx, L.codeY + 46, COL.hudLine, FONT, 'center');
   } else if (coop.phase === 'playing') {
-    text(ctx, 'BOTH PILOTS READY', cx, L.bodyTop + 10, COL.good || COL.coolHi, FONT, 'center');
-    text(ctx, coop.side === 'host' ? 'YOU ARE FLYING THE FIRST SHIP'
-      : 'YOU ARE FLYING THE SECOND SHIP', cx, L.bodyTop + 36, COL.cool, FONT, 'center');
-    text(ctx, 'ENTER  LAUNCH', cx, L.bodyTop + 72, COL.hudBright, FONT, 'center');
+    text(ctx, tr('BOTH PILOTS READY'), cx, L.bodyTop + 10, COL.good || COL.coolHi, FONT, 'center');
+    text(ctx, coop.side === 'host' ? tr('YOU ARE FLYING THE FIRST SHIP')
+      : tr('YOU ARE FLYING THE SECOND SHIP'), cx, L.bodyTop + 36, COL.cool, FONT, 'center');
+    text(ctx, tr('ENTER  LAUNCH'), cx, L.bodyTop + 72, COL.hudBright, FONT, 'center');
   }
 
   text(ctx, coop.phase === 'off' || coop.phase === 'ended'
-    ? 'ESC  BACK' : 'ESC  LEAVE', cx, L.footY, COL.hudLine, FONT, 'center');
+    ? tr('ESC  BACK') : tr('ESC  LEAVE'), cx, L.footY, COL.hudLine, FONT, 'center');
 }

@@ -1,5 +1,7 @@
 // Every tunable in one place. Change a number, reload, re-fly.
 
+import { N_ } from './i18n.js';
+
 // Bumped by hand, and shown on the splash. The backend does not report it:
 // /api/health answers {"ok":true} and nothing else, so a player reporting a
 // bug and the server they hit cannot yet be lined up. This comment used to
@@ -130,55 +132,55 @@ export const BOSS = {
 // Names are still written down, because a hull called LEVEL 19 is not a
 // place.
 const DEEP_HULLS = [
-  ['PLUMBUM', 'DEAD WEIGHT — BALLAST HULL'],
-  ['STANNUM', 'COLD SHORT — TENDER HULL'],
-  ['ZINCUM', 'SACRIFICIAL — ANODE HULL'],
-  ['NICCOLUM', 'DEVIL\u2019S COPPER — SURVEY HULL'],
-  ['COBALTUM', 'GOBLIN ORE — PICKET HULL'],
-  ['CHROMIUM', 'MIRROR FINISH — PARADE HULL'],
-  ['VANADIUM', 'TOUGH AS TOLD — ARMOUR HULL'],
-  ['TITANIUM', 'UNBOWED — ASSAULT HULL'],
-  ['IRIDIUM', 'FROM THE SKY — RELIC HULL'],
-  ['PLATINUM', 'LITTLE SILVER — TREASURY HULL'],
-  ['RHODIUM', 'ROSE ASH — COURIER HULL'],
-  ['PALLADIUM', 'THE WARD — GUARDIAN HULL'],
-  ['OSMIRIDIUM', 'HEAVIEST THING AFLOAT — ANVIL HULL'],
-  ['THORIUM', 'SLOW FIRE — REACTOR HULL'],
-  ['URANIUM', 'THE LONG HALF — WARHEAD HULL'],
-  ['ADAMAS', 'UNCONQUERABLE — SIEGE CARRIER'],
-  ['ORICHALCUM', 'THE LAST NAME — FLAGSHIP OF THE LINE'],
+  ['PLUMBUM', N_('DEAD WEIGHT — BALLAST HULL')],
+  ['STANNUM', N_('COLD SHORT — TENDER HULL')],
+  ['ZINCUM', N_('SACRIFICIAL — ANODE HULL')],
+  ['NICCOLUM', N_('DEVIL’S COPPER — SURVEY HULL')],
+  ['COBALTUM', N_('GOBLIN ORE — PICKET HULL')],
+  ['CHROMIUM', N_('MIRROR FINISH — PARADE HULL')],
+  ['VANADIUM', N_('TOUGH AS TOLD — ARMOUR HULL')],
+  ['TITANIUM', N_('UNBOWED — ASSAULT HULL')],
+  ['IRIDIUM', N_('FROM THE SKY — RELIC HULL')],
+  ['PLATINUM', N_('LITTLE SILVER — TREASURY HULL')],
+  ['RHODIUM', N_('ROSE ASH — COURIER HULL')],
+  ['PALLADIUM', N_('THE WARD — GUARDIAN HULL')],
+  ['OSMIRIDIUM', N_('HEAVIEST THING AFLOAT — ANVIL HULL')],
+  ['THORIUM', N_('SLOW FIRE — REACTOR HULL')],
+  ['URANIUM', N_('THE LONG HALF — WARHEAD HULL')],
+  ['ADAMAS', N_('UNCONQUERABLE — SIEGE CARRIER')],
+  ['ORICHALCUM', N_('THE LAST NAME — FLAGSHIP OF THE LINE')],
 ];
 
 const CORE_BOSSES = [
-  { name: 'THE WARDEN', tag: 'EMPLACED FORTRESS — ARGENTUM', kind: 'warden',
+  { name: N_('THE WARDEN'), tag: N_('EMPLACED FORTRESS — ARGENTUM'), kind: 'warden',
     coreHp: 82, podHp: 18, score: 6000, podScore: 400,
     bulletSpeed: 194, burstGap: 0.100, cycle: 1.33 },
 
-  { name: 'DRAYLINE', tag: 'LINE GUNSHIP — OSMIUM', kind: 'drayline',
+  { name: N_('DRAYLINE'), tag: N_('LINE GUNSHIP — OSMIUM'), kind: 'drayline',
     coreHp: 188, score: 9000,
     bulletSpeed: 221, burstGap: 0.062, cycle: 1.09, sweepSpeed: 128 },
 
-  { name: 'THE RIVETER', tag: 'FLAGSHIP BATTERY — TANTALUM', kind: 'riveter',
+  { name: N_('THE RIVETER'), tag: N_('FLAGSHIP BATTERY — TANTALUM'), kind: 'riveter',
     coreHp: 288, plateHp: 28, score: 14000, plateScore: 600,
     bulletSpeed: 243, burstGap: 0.050, cycle: 0.93 },
 
-  { name: 'COLDFORGE', tag: 'MINELAYER — CUPRUM', kind: 'coldforge',
+  { name: N_('COLDFORGE'), tag: N_('MINELAYER — CUPRUM'), kind: 'coldforge',
     coreHp: 397, podHp: 35, score: 19000, podScore: 700,
     bulletSpeed: 232, burstGap: 0.056, cycle: 0.98, mines: 3 },
 
-  { name: 'SLAGHEART', tag: 'TWIN REACTOR — PYRITE', kind: 'slagheart',
+  { name: N_('SLAGHEART'), tag: N_('TWIN REACTOR — PYRITE'), kind: 'slagheart',
     coreHp: 505, plateHp: 43, score: 25000, plateScore: 800,
     bulletSpeed: 259, burstGap: 0.044, cycle: 0.84 },
 
-  { name: 'NIGHTFALL', tag: 'BLINK FRAME — WOLFRAM', kind: 'nightfall',
+  { name: N_('NIGHTFALL'), tag: N_('BLINK FRAME — WOLFRAM'), kind: 'nightfall',
     coreHp: 625, score: 32000,
     bulletSpeed: 270, burstGap: 0.037, cycle: 0.75, blinkEvery: 2.6 },
 
-  { name: 'THE SEXTON', tag: 'HULK TENDER — FERRUM', kind: 'sexton',
+  { name: N_('THE SEXTON'), tag: N_('HULK TENDER — FERRUM'), kind: 'sexton',
     coreHp: 769, plateHp: 50, score: 40000, plateScore: 900,
     bulletSpeed: 275, burstGap: 0.037, cycle: 0.69 },
 
-  { name: 'GILTHAMMER', tag: 'ADMIRALTY GUARD — AURUM', kind: 'gilthammer',
+  { name: N_('GILTHAMMER'), tag: N_('ADMIRALTY GUARD — AURUM'), kind: 'gilthammer',
     coreHp: 1009, plateHp: 59, score: 60000, plateScore: 1100,
     bulletSpeed: 292, burstGap: 0.031, cycle: 0.61 },
 ];
@@ -188,23 +190,23 @@ const CORE_BOSSES = [
 // a table is a worse boss than a known one at a harder tempo — but every
 // one has its own name, its own numbers and its own place in the curve.
 const DEEP_BOSS_NAMES = [
-  ['THE BALLASTER', 'DEAD WEIGHT'],
-  ['COLDSHORT', 'TENDER GUN'],
-  ['ANODE', 'SACRIFICIAL FRAME'],
-  ['KOBOLD', 'SURVEY PREDATOR'],
-  ['PICKETMASTER', 'LINE WARDEN'],
-  ['THE MIRROR', 'PARADE GUARD'],
-  ['TOLDHAMMER', 'ARMOUR TEST RIG'],
-  ['UNBOWED', 'ASSAULT PRIME'],
-  ['SKYFALL', 'RELIC ENGINE'],
-  ['LITTLE SILVER', 'TREASURY LOCK'],
-  ['ROSE ASH', 'COURIER ESCORT'],
-  ['THE WARD', 'GUARDIAN ABSOLUTE'],
-  ['ANVILHEAD', 'HEAVIEST THING AFLOAT'],
-  ['SLOWFIRE', 'REACTOR CORE'],
-  ['THE LONG HALF', 'WARHEAD MIND'],
-  ['ADAMANT', 'SIEGE CARRIER PRIME'],
-  ['THE LAST NAME', 'FLAGSHIP OF THE LINE'],
+  [N_('THE BALLASTER'), N_('DEAD WEIGHT')],
+  [N_('COLDSHORT'), N_('TENDER GUN')],
+  [N_('ANODE'), N_('SACRIFICIAL FRAME')],
+  [N_('KOBOLD'), N_('SURVEY PREDATOR')],
+  [N_('PICKETMASTER'), N_('LINE WARDEN')],
+  [N_('THE MIRROR'), N_('PARADE GUARD')],
+  [N_('TOLDHAMMER'), N_('ARMOUR TEST RIG')],
+  [N_('UNBOWED'), N_('ASSAULT PRIME')],
+  [N_('SKYFALL'), N_('RELIC ENGINE')],
+  [N_('LITTLE SILVER'), N_('TREASURY LOCK')],
+  [N_('ROSE ASH'), N_('COURIER ESCORT')],
+  [N_('THE WARD'), N_('GUARDIAN ABSOLUTE')],
+  [N_('ANVILHEAD'), N_('HEAVIEST THING AFLOAT')],
+  [N_('SLOWFIRE'), N_('REACTOR CORE')],
+  [N_('THE LONG HALF'), N_('WARHEAD MIND')],
+  [N_('ADAMANT'), N_('SIEGE CARRIER PRIME')],
+  [N_('THE LAST NAME'), N_('FLAGSHIP OF THE LINE')],
 ];
 
 const BOSS_KINDS = ['warden', 'drayline', 'riveter', 'coldforge',
@@ -247,7 +249,7 @@ const DEEP_BOSSES = DEEP_BOSS_NAMES.map(([name, tag], i) => {
 export const BOSSES = [...CORE_BOSSES, ...DEEP_BOSSES];
 
 const CORE_LEVELS = [
-  { name: 'ARGENTUM', subtitle: 'SILVER CLASS — PATROL HULL',
+  { name: 'ARGENTUM', subtitle: N_('SILVER CLASS — PATROL HULL'),
     theme: 'steel', seed: 0x5ca1ab1e, length: 12000,
     gapScale: 1.00, clearChance: 0.13,
     turretHp: 6, turretCooldown: 1.75, turretRange: 300,
@@ -256,7 +258,7 @@ const CORE_LEVELS = [
     enemyDmg: 1.00,
     towers: ['gun'], lasers: 0, laserHp: 0, press: false, hazards: false, bases: false, tune: 0 },
 
-  { name: 'OSMIUM', subtitle: 'DENSEST ALLOY AFLOAT — LINE HULL',
+  { name: 'OSMIUM', subtitle: N_('DENSEST ALLOY AFLOAT — LINE HULL'),
     theme: 'conduit', seed: 0x051f1ed, length: 14500,
     gapScale: 0.86, clearChance: 0.09,
     turretHp: 8, turretCooldown: 1.45, turretRange: 330,
@@ -265,7 +267,7 @@ const CORE_LEVELS = [
     enemyDmg: 1.05,
     towers: ['gun', 'pop'], lasers: 0, laserHp: 1, press: false, hazards: false, bases: true, tune: 1 },
 
-  { name: 'TANTALUM', subtitle: 'CORROSION PROOF — FLAGSHIP HULL',
+  { name: 'TANTALUM', subtitle: N_('CORROSION PROOF — FLAGSHIP HULL'),
     theme: 'glacier', seed: 0x7a07a1, length: 17000,
     gapScale: 0.78, clearChance: 0.07,
     turretHp: 9, turretCooldown: 1.20, turretRange: 360,
@@ -275,7 +277,7 @@ const CORE_LEVELS = [
     towers: ['gun', 'pop', 'flak', 'post'], lasers: 1, laserHp: 2, press: false,
     hazards: true, hazardKinds: ['fire'], bases: true, tune: 4 },
 
-  { name: 'CUPRUM', subtitle: 'OXIDISED — SALVAGE HULK',
+  { name: 'CUPRUM', subtitle: N_('OXIDISED — SALVAGE HULK'),
     theme: 'desert', seed: 0xc0ffee, length: 18500,
     gapScale: 0.72, clearChance: 0.06,
     turretHp: 11, turretCooldown: 1.10, turretRange: 380,
@@ -285,7 +287,7 @@ const CORE_LEVELS = [
     towers: ['gun', 'pop', 'flak', 'lance', 'rocket', 'radar'], lasers: 2, laserHp: 3, press: true,
     hazards: true, hazardKinds: ['fire', 'storm'], bases: true, tune: 2 },
 
-  { name: 'PYRITE', subtitle: 'RUNNING HOT — FOUNDRY HULL',
+  { name: 'PYRITE', subtitle: N_('RUNNING HOT — FOUNDRY HULL'),
     theme: 'foundry', seed: 0xf00dface, length: 20000,
     gapScale: 0.67, clearChance: 0.05,
     turretHp: 13, turretCooldown: 1.00, turretRange: 400,
@@ -295,7 +297,7 @@ const CORE_LEVELS = [
     towers: ['gun', 'flak', 'lance', 'mortar', 'rocket', 'radar', 'bastion'], lasers: 2, laserHp: 4, press: true,
     hazards: true, hazardKinds: ['fire', 'storm'], bases: true, tune: 5 },
 
-  { name: 'WOLFRAM', subtitle: 'LIGHT SWALLOWING — SIEGE HULL',
+  { name: 'WOLFRAM', subtitle: N_('LIGHT SWALLOWING — SIEGE HULL'),
     theme: 'void', seed: 0x0b51d1a, length: 21500,
     gapScale: 0.63, clearChance: 0.04,
     turretHp: 15, turretCooldown: 0.92, turretRange: 420,
@@ -305,7 +307,7 @@ const CORE_LEVELS = [
     towers: ['gun', 'lance', 'mortar', 'warden', 'rocket', 'bastion', 'array'], lasers: 3, laserHp: 5, press: true,
     hazards: true, hazardKinds: ['storm', 'ice'], bases: true, tune: 3 },
 
-  { name: 'FERRUM', subtitle: 'EATEN THROUGH — DERELICT HULL',
+  { name: 'FERRUM', subtitle: N_('EATEN THROUGH — DERELICT HULL'),
     theme: 'derelict', seed: 0xfe2211, length: 23000,
     gapScale: 0.59, clearChance: 0.035,
     turretHp: 16, turretCooldown: 0.86, turretRange: 440,
@@ -316,7 +318,7 @@ const CORE_LEVELS = [
     towers: ['gun', 'flak', 'mortar', 'warden', 'rocket', 'array', 'silo'], lasers: 3, laserHp: 6, press: true,
     hazards: true, hazardKinds: ['fire', 'ice', 'spark'], bases: true, tune: 6 },
 
-  { name: 'AURUM', subtitle: 'THE PRIZE — ADMIRALTY HULL',
+  { name: 'AURUM', subtitle: N_('THE PRIZE — ADMIRALTY HULL'),
     theme: 'admiralty', seed: 0xa17aa17a, length: 25000,
     gapScale: 0.55, clearChance: 0.03,
     turretHp: 18, turretCooldown: 0.80, turretRange: 460,
@@ -419,32 +421,32 @@ export const MODIFIERS = [
   // gapScale is the run between one pattern and the next, not the
   // clearance through either — the blurb said "the corridor is tighter",
   // which is a thing this modifier cannot do.
-  { id: 'pressure', name: 'PRESSURE', from: 3,
-    blurb: 'Pattern on pattern, back to back, with almost no clear run between.',
+  { id: 'pressure', name: N_('PRESSURE'), from: 3,
+    blurb: N_('Pattern on pattern, back to back, with almost no clear run between.'),
     spec: { gapScale: 0.82, clearChance: 0.45 } },
 
-  { id: 'flak', name: 'FLAK CURTAIN', from: 3,
-    blurb: 'The guns fire half again as often, and break half again as easily.',
+  { id: 'flak', name: N_('FLAK CURTAIN'), from: 3,
+    blurb: N_('The guns fire half again as often, and break half again as easily.'),
     spec: { turretCooldown: 0.62, turretHp: 0.6 } },
 
-  { id: 'overrun', name: 'OVERRUN', from: 4,
-    blurb: 'Squadrons come a third more often.',
+  { id: 'overrun', name: N_('OVERRUN'), from: 4,
+    blurb: N_('Squadrons come a third more often.'),
     spec: { foeRateMul: 1.35 } },
 
-  { id: 'gravity', name: 'GRAVITY WELL', from: 3,
-    blurb: 'Something under the hull pulls. Nose up or sink.' },
+  { id: 'gravity', name: N_('GRAVITY WELL'), from: 3,
+    blurb: N_('Something under the hull pulls. Nose up or sink.') },
 
-  { id: 'blackout', name: 'BLACKOUT', from: 5,
-    blurb: 'The hull is unlit. Your guns and their explosions are the lamp.' },
+  { id: 'blackout', name: N_('BLACKOUT'), from: 5,
+    blurb: N_('The hull is unlit. Your guns and their explosions are the lamp.') },
 
-  { id: 'livehull', name: 'LIVE HULL', from: 6,
-    blurb: 'Broken guns are rebuilt behind you. Clearing it means clearing it fast.' },
+  { id: 'livehull', name: N_('LIVE HULL'), from: 6,
+    blurb: N_('Broken guns are rebuilt behind you. Clearing it means clearing it fast.') },
 
-  { id: 'salvage', name: 'SALVAGE RUN', from: 4,
-    blurb: 'No crates. No shield, no gun levels — but the wreckage pays double.' },
+  { id: 'salvage', name: N_('SALVAGE RUN'), from: 4,
+    blurb: N_('No crates. No shield, no gun levels — but the wreckage pays double.') },
 
-  { id: 'vacuum', name: 'HARD VACUUM', from: 5,
-    blurb: 'Scrapes cost double. Everything you pick up is worth double.' },
+  { id: 'vacuum', name: N_('HARD VACUUM'), from: 5,
+    blurb: N_('Scrapes cost double. Everything you pick up is worth double.') },
 ];
 
 // ---------------------------------------------------------- the jump
@@ -598,9 +600,9 @@ export const FOE_PACE = {
 };
 
 export const DIFFICULTY = [
-  { id: 'cadet',   name: 'CADET',   enemyDmg: 0.6, bossHp: 0.7, spawn: 1.35, scrape: 0.6, scoreMul: 0.7 },
-  { id: 'pilot',   name: 'PILOT',   enemyDmg: 1.0, bossHp: 1.0, spawn: 1.0,  scrape: 1.0, scoreMul: 1.0 },
-  { id: 'veteran', name: 'VETERAN', enemyDmg: 1.4, bossHp: 1.3, spawn: 0.8,  scrape: 1.3, scoreMul: 1.3 },
+  { id: 'cadet',   name: N_('CADET'),   enemyDmg: 0.6, bossHp: 0.7, spawn: 1.35, scrape: 0.6, scoreMul: 0.7 },
+  { id: 'pilot',   name: N_('PILOT'),   enemyDmg: 1.0, bossHp: 1.0, spawn: 1.0,  scrape: 1.0, scoreMul: 1.0 },
+  { id: 'veteran', name: N_('VETERAN'), enemyDmg: 1.4, bossHp: 1.3, spawn: 0.8,  scrape: 1.3, scoreMul: 1.3 },
   { id: 'ruin',    name: 'RUIN',    enemyDmg: 1.9, bossHp: 1.6, spawn: 0.62, scrape: 1.7, scoreMul: 1.7 },
 ];
 export const DEFAULT_DIFFICULTY = 1;
@@ -1043,10 +1045,10 @@ export const PICKUP = {
   // are not scattered by every kill: they come from the things that are
   // hard to kill, and the odds improve with the hull.
   treasure: {
-    gem:    { value: 900,   coins: 24,  life: 13.0, weight: 46, colour: '#59e6c3', label: 'CUT GEM' },
-    idol:   { value: 2000,  coins: 52,  life: 14.0, weight: 28, colour: '#c08cff', label: 'ALIEN IDOL' },
-    crown:  { value: 4500,  coins: 110, life: 15.0, weight: 18, colour: '#ffd24a', label: 'PIRATE CROWN' },
-    reliquary: { value: 9000, coins: 230, life: 16.0, weight: 8, colour: '#ff6ad5', label: 'RELIQUARY' },
+    gem:    { value: 900,   coins: 24,  life: 13.0, weight: 46, colour: '#59e6c3', label: N_('CUT GEM') },
+    idol:   { value: 2000,  coins: 52,  life: 14.0, weight: 28, colour: '#c08cff', label: N_('ALIEN IDOL') },
+    crown:  { value: 4500,  coins: 110, life: 15.0, weight: 18, colour: '#ffd24a', label: N_('PIRATE CROWN') },
+    reliquary: { value: 9000, coins: 230, life: 16.0, weight: 8, colour: '#ff6ad5', label: N_('RELIQUARY') },
   },
   treasureChance: 0.022,       // per destroyed thing, on the first hull
   treasureHullBonus: 0.006,    // and this much more per hull after it
@@ -1106,7 +1108,7 @@ export const ARMORY = {
   fireKeyRate: 0.28,        // floor on how fast any of them can be thrown
 
   bomb: {
-    name: 'BOMB', short: 'BMB',
+    name: 'BOMB', short: N_('BMB'),
     // Dropped in place, detonates after a fuse. Clears everything around
     // you, which is what you want when something got close.
     fuse: 0.65, blastR: 96, damage: 26, drag: 2.6,
@@ -1114,7 +1116,7 @@ export const ARMORY = {
     colour: '#ff7a2f',
   },
   grenade: {
-    name: 'GRENADE', short: 'GRN',
+    name: 'GRENADE', short: N_('GRN'),
     // Lobbed on an arc and bounces off the hull, so it reaches around
     // cover the cannon cannot shoot through.
     speed: 300, gravity: 420, bounce: 0.55, fuse: 1.5,
@@ -1123,7 +1125,7 @@ export const ARMORY = {
     colour: '#9ad94e',
   },
   mine: {
-    name: 'SPIKE MINE', short: 'MNE',
+    name: 'SPIKE MINE', short: N_('MNE'),
     // Left behind rather than thrown. The cannon points where you are
     // going; this is the only thing in the armory that answers what is
     // following you, and the only one you place before you need it.
@@ -1135,7 +1137,7 @@ export const ARMORY = {
     colour: '#c08cff',
   },
   missile: {
-    name: 'MISSILE', short: 'MSL',
+    name: 'MISSILE', short: N_('MSL'),
     // Finds its own target. Expensive, and the answer to a boss section you
     // cannot line up on.
     speed: 190, accel: 340, maxSpeed: 430, turn: 3.4,
@@ -1182,7 +1184,7 @@ export const CULL_MARGIN = CAM.lead * 2 + VIEW_W / 2;
 // schemes existed.
 export const SCHEMES = [
   {
-    id: 'cyan', name: 'GANTRY',
+    id: 'cyan', name: N_('GANTRY'),
     blurb: 'The issue panel: cold cyan on gunmetal.',
     col: {
       space: '#06080c', hullBase: '#171a20', hullMid: '#30363f', hullHi: '#464e5a',
@@ -1193,7 +1195,7 @@ export const SCHEMES = [
     },
   },
   {
-    id: 'amber', name: 'AMBER CRT',
+    id: 'amber', name: N_('AMBER CRT'),
     blurb: 'One phosphor, the way a terminal of the period had it.',
     col: {
       space: '#070500', hullBase: '#1d1407', hullMid: '#3a2a10', hullHi: '#574018',
@@ -1204,7 +1206,7 @@ export const SCHEMES = [
     },
   },
   {
-    id: 'green', name: 'PHOSPHOR',
+    id: 'green', name: N_('PHOSPHOR'),
     blurb: 'Green screen. Everything legible, nothing pretty.',
     col: {
       space: '#000806', hullBase: '#0b1a12', hullMid: '#17321f', hullHi: '#224a2e',
@@ -1215,7 +1217,7 @@ export const SCHEMES = [
     },
   },
   {
-    id: 'ice', name: 'DEEP ICE',
+    id: 'ice', name: N_('DEEP ICE'),
     blurb: 'Blue-white, and colder than the hull it is bolted to.',
     col: {
       space: '#04070e', hullBase: '#121a28', hullMid: '#243348', hullHi: '#365068',
@@ -1226,7 +1228,7 @@ export const SCHEMES = [
     },
   },
   {
-    id: 'rust', name: 'OXIDE',
+    id: 'rust', name: N_('OXIDE'),
     blurb: 'Warm metal and verdigris. The oldest ship in the fleet.',
     col: {
       space: '#0b0705', hullBase: '#22150f', hullMid: '#3e2619', hullHi: '#5c3a26',

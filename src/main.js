@@ -35,6 +35,14 @@ import * as settings from './settings.js';
 import { applySettings } from './audio.js';
 import { loadModFromURL } from './mods.js';
 import { LEVELS, BUILD } from './config.js';
+import { N_, t, setLang, pickLang, onLang } from './i18n.js';
+import { mountFlags, showFlags } from './flags.js';
+import { say } from './messages.js';
+
+// The language: the player's own choice, else the browser's.
+setLang(pickLang(settings.get('lang')));
+mountFlags(settings.setLangChoice);
+onLang(() => { shopNote = ''; });    // the one text kept as it was shown
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d', { alpha: false });
@@ -184,12 +192,12 @@ window.addEventListener('keydown', (e) => {
   e.stopPropagation();
   if (e.code === 'Escape') {
     awaitingKey = null;
-    controlsNote = 'LEFT AS IT WAS';
+    controlsNote = N_('LEFT AS IT WAS');
   } else if (rebind(awaitingKey, e.code)) {
     controlsNote = '';
     awaitingKey = null;
   } else {
-    controlsNote = 'THAT KEY IS SPOKEN FOR';
+    controlsNote = N_('THAT KEY IS SPOKEN FOR');
     awaitingKey = null;
   }
   sfxUi();
@@ -418,10 +426,10 @@ window.coop = coopState();
 // Renaming mints a fresh identity server-side; the old name keeps its scores.
 function promptRename() {
   const current = netState().player ? netState().player.name : '';
-  const next = window.prompt('Pilot name (2-16 characters):', current);
+  const next = window.prompt(t('Pilot name (2-16 characters):'), current);
   if (!next || next === current) return;
   rename(next.trim()).then((p) => {
-    if (!p) window.alert('Could not take that name: ' + (netState().lastError || 'it may be taken'));
+    if (!p) window.alert(t('Could not take that name: {why}', { why: say(netState().lastError || 'it may be taken') }));
   });
 }
 
@@ -451,7 +459,7 @@ startLoop(
     // so this is a notice, not an ending.
     if (coop.quitBy === 'guest' && coop.side === 'host' && coopNoted !== 'guest') {
       coopNoted = 'guest';
-      banner(game, 'THE SECOND PILOT LEFT', 'YOU ARE FLYING ALONE', 3.0);
+      banner(game, N_('THE SECOND PILOT LEFT'), N_('YOU ARE FLYING ALONE'), 3.0);
     }
     if (!coop.quitBy) coopNoted = null;
 
@@ -465,7 +473,7 @@ startLoop(
       if (tapped('right')) { shopSel = Math.min(list.length - 1, shopSel + perCol); sfxUi(); }
       if (tapped('start') || tapped('fire')) {
         const res = shopBuy(game, list[shopSel]);
-        shopNote = res || 'NOT ENOUGH COINS';
+        shopNote = res || t('NOT ENOUGH COINS');
         sfxUi();
       }
       if (tapped('shop') || tapped('pause') || tapped('quit')) { shopOpen = false; sfxUi(); }
@@ -502,7 +510,7 @@ startLoop(
           hostGame(freshRunSeed(), game.startHull, p ? p.token : null);
         } else if (tapped('fire')) {    // J
           sfxUi();
-          const code = window.prompt('Code from the other pilot:');
+          const code = window.prompt(t('Code from the other pilot:'));
           const me = netState().player;
           if (code) joinGame(code.trim(), me ? me.token : null);
         }
@@ -510,8 +518,8 @@ startLoop(
         sfxUi();
         coopOpen = false;
         launchRun(game, { runSeed: cs.seed, hull: cs.hull });
-        banner(game, 'CO-OP', cs.side === 'host'
-          ? 'YOU ARE THE FIRST SHIP' : 'YOU ARE THE SECOND SHIP', 2.6);
+        banner(game, N_('CO-OP'), cs.side === 'host'
+          ? N_('YOU ARE THE FIRST SHIP') : N_('YOU ARE THE SECOND SHIP'), 2.6);
       }
       endFrame();
       return;
@@ -569,7 +577,7 @@ startLoop(
           controlsNote = '';
           sfxUi();
         }
-        if (tapped('restart')) { resetBindings(); controlsNote = 'CONTROLS RESET'; sfxUi(); }
+        if (tapped('restart')) { resetBindings(); controlsNote = N_('CONTROLS RESET'); sfxUi(); }
         if (tapped('options') || tapped('pause') || tapped('quit')) {
           controlsOpen = false; settingsOpen = true; sfxUi();
         }
@@ -601,7 +609,7 @@ startLoop(
           clearHangar(game);
           applyMods(game);
           wipeArmed = false;
-          wipeNote = 'HANGAR CLEARED';
+          wipeNote = N_('HANGAR CLEARED');
         } else {
           wipeArmed = 'hangar';
           wipeNote = '';
@@ -611,7 +619,7 @@ startLoop(
         if (wipeArmed === 'all') {
           fullReset();
           wipeArmed = false;
-          wipeNote = 'EVERYTHING CLEARED — NEW PILOT';
+          wipeNote = N_('EVERYTHING CLEARED — NEW PILOT');
         } else {
           wipeArmed = 'all';
           wipeNote = '';
@@ -639,7 +647,7 @@ startLoop(
     if (tapped('tune')) {
       sfxUi();
       const i = nextTune();
-      game.toast = { text: 'TUNE  ' + tuneName(), kind: 'gunspeed', t: 1.8 };
+      game.toast = { text: t('TUNE') + '  ' + tuneName(), kind: 'gunspeed', t: 1.8 };
     }
     if (tapped('no') && game.state === 'title' && netState().online) {
       sfxUi();
@@ -703,6 +711,7 @@ startLoop(
     // thing in the game. Resizing resets the context, so this has to happen
     // before the transform goes on.
     if (setStatic(isOverlay())) fit();
+    showFlags(isOverlay() || coopOpen);
     applyTransform(ctx);   // a resize resets context state; re-establish it
     drawWorld(ctx, game);
 

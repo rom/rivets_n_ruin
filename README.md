@@ -1457,6 +1457,10 @@ double as a performance escape hatch on a slow machine. Everything
 persists, and the definitions are data, so adding a setting is a list entry
 rather than a UI change.
 
+The game is in **English and Swedish**. It starts in the browser's language,
+and the two flags in the top right corner of every menu change it at once;
+the texts are in `src/lang/sv.js`.
+
 The list scrolls and the heading names the group you are in. It used to
 place its explanation line below however many rows there happened to be, so
 every setting added pushed that line one notch nearer the footer and the
@@ -2688,6 +2692,9 @@ src/settings.js   settings as data, validated on the way back in
 src/sequences.js  the splash, the launch, the landing, the title backdrop
 src/display.js    adaptive render scale, static mode for menus
 src/touch.js      the on-screen controls: layout, hit testing, drawing
+src/i18n.js       English and Swedish: t(), and the choice of language
+src/messages.js   what the backend says, in the player's language
+src/flags.js      the two language flags; src/lang/sv.js is the Swedish
 src/errors.js     client error reporting; see below
 src/projectiles.js src/particles.js src/camera.js src/rng.js src/input.js
 

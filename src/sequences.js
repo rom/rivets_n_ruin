@@ -8,6 +8,7 @@
 
 import { VERSION, BUILD, VIEW_W, FIELD_H, FIELD_TOP, FIELD_BOT, APRON, COL,
   THEMES } from './config.js';
+import { t as tr } from './i18n.js';
 
 export const SPLASH_TIME = 3.4;
 export const LAUNCH_TIME = 2.0;
@@ -104,16 +105,16 @@ export function drawSplash(ctx, t) {
 
   ctx.font = 'bold 10px ui-monospace, Menlo, monospace';
   ctx.fillStyle = COL.cool;
-  ctx.fillText('SKIM THE HULL · BREAK THE GUNS · RUN IT THROUGH', cx, 218);
+  ctx.fillText(tr('SKIM THE HULL · BREAK THE GUNS · RUN IT THROUGH'), cx, 218);
 
   ctx.fillStyle = COL.hudLine;
   ctx.fillText(`${BUILD}  v${VERSION}`, cx, 246);
-  ctx.fillText('GPL-3.0  ·  NO ASSETS, NO DEPENDENCIES', cx, 260);
+  ctx.fillText('GPL-3.0  ·  ' + tr('NO ASSETS, NO DEPENDENCIES'), cx, 260);
 
   if (t > 1.2) {
     ctx.globalAlpha = Math.max(0, fade) * (0.4 + 0.4 * Math.sin(t * 4));
     ctx.fillStyle = COL.warmHi;
-    ctx.fillText('PRESS ANY KEY', cx, 288);
+    ctx.fillText(tr('PRESS ANY KEY'), cx, 288);
   }
   ctx.globalAlpha = 1;
 }
@@ -129,9 +130,9 @@ export function drawLaunchBanner(ctx, game, k) {
   ctx.fillText(spec.name, VIEW_W / 2, 60);
   ctx.font = 'bold 10px ui-monospace, Menlo, monospace';
   ctx.fillStyle = COL.cool;
-  ctx.fillText(spec.subtitle, VIEW_W / 2, 86);
+  ctx.fillText(tr(spec.subtitle), VIEW_W / 2, 86);
   ctx.fillStyle = COL.warmHi;
-  ctx.fillText(['CLAMPS OFF', 'THRUSTERS LIT', 'RUN THE HULL'][Math.min(2, (k * 3) | 0)],
+  ctx.fillText([tr('CLAMPS OFF'), tr('THRUSTERS LIT'), tr('RUN THE HULL')][Math.min(2, (k * 3) | 0)],
     VIEW_W / 2, 108);
 
   // The hull's rule, if it has one. A modifier the pilot is not told about
@@ -139,9 +140,9 @@ export function drawLaunchBanner(ctx, game, k) {
   // on the way in, and the line under it says what it actually does.
   if (game.hullMod) {
     ctx.fillStyle = COL.danger;
-    ctx.fillText(game.hullMod.name, VIEW_W / 2, 136);
+    ctx.fillText(tr(game.hullMod.name), VIEW_W / 2, 136);
     ctx.fillStyle = COL.hudText;
-    ctx.fillText(game.hullMod.blurb.toUpperCase(), VIEW_W / 2, 150);
+    ctx.fillText(tr(game.hullMod.blurb).toUpperCase(), VIEW_W / 2, 150);
   }
   ctx.globalAlpha = 1;
 }
@@ -152,10 +153,10 @@ export function drawExitBanner(ctx, game, k) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   ctx.fillStyle = COL.coolHi;
-  ctx.fillText('WAY CLEAR', VIEW_W / 2, 64);
+  ctx.fillText(tr('WAY CLEAR'), VIEW_W / 2, 64);
   ctx.font = 'bold 10px ui-monospace, Menlo, monospace';
   ctx.fillStyle = COL.warmHi;
-  ctx.fillText(['GUNS DOWN', 'FULL BURN', 'OUT THE FAR END'][Math.min(2, (k * 3) | 0)],
+  ctx.fillText([tr('GUNS DOWN'), tr('FULL BURN'), tr('OUT THE FAR END')][Math.min(2, (k * 3) | 0)],
     VIEW_W / 2, 90);
   ctx.globalAlpha = 1;
 }

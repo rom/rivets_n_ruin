@@ -46,6 +46,7 @@ import {
   submitRun, submitCoopRun, coopPostedByHost, heartbeat, serverBest, startRun,
 } from './net.js';
 import { activeModId } from './mods.js';
+import { N_, t as tr } from './i18n.js';
 
 export { diff } from './score.js';
 
@@ -151,7 +152,7 @@ export function makeGame(modSpec = null) {
   // A miniboss announces itself: it is not another interceptor, and the
   // pilot gets a moment to decide whether to stop for it.
   game.onMiniArrive = (name) => {
-    game.toast = { text: name, kind: 'coffin', t: 2.2 };
+    game.toast = { text: tr(name), kind: 'coffin', t: 2.2 };
     kick(game.cam, 5);
     sfxArrival();
   };
@@ -432,6 +433,7 @@ export function guestFollowHost(game) {
   }
 }
 
+// The texts are drawn through say(), so pass English that has a translation.
 export function banner(game, text, sub = '', life = 2.4) {
   game.banner = { text, sub, t: life, max: life };
 }
@@ -651,7 +653,7 @@ export function update(game, dt) {
       reset(game);
       game.state = 'launching';
       game.stateT = 0;
-      banner(game, "RIVETS 'N RUIN", 'BREAK THE GUNS — RUN THE HULL THROUGH', 2.6);
+      banner(game, "RIVETS 'N RUIN", N_('BREAK THE GUNS — RUN THE HULL THROUGH'), 2.6);
     }
     updateParticles(dt);
     endFrame();
@@ -762,7 +764,7 @@ export function update(game, dt) {
     game.bossWreck = { x: game.boss.x, y: game.boss.y };
     game.boss = null;
     game.bossDown = true;      // this hull's arena is spent
-    banner(game, 'WRECK CLEARED', 'COLLECT — ENTER TO LAUNCH EARLY', 2.4);
+    banner(game, N_('WRECK CLEARED'), N_('COLLECT — ENTER TO LAUNCH EARLY'), 2.4);
   }
   if (game.lootT > 0) {
     game.lootT = Math.max(0, game.lootT - dt);
@@ -1017,37 +1019,37 @@ export function hullBonus(game) {
   const lines = [];
   lines.push({
     id: 'guns',
-    label: 'GUNS BROKEN',
+    label: N_('GUNS BROKEN'),
     detail: killed + '/' + total + '   ' + Math.round(pct * 100) + '%',
     points: Math.round(HULL_BONUS.towers * pct),
   });
   if (total && killed === total) {
-    lines.push({ id: 'sweep', label: 'FULL SWEEP', detail: 'NOTHING LEFT FIRING', points: HULL_BONUS.fullSweep });
+    lines.push({ id: 'sweep', label: N_('FULL SWEEP'), detail: N_('NOTHING LEFT FIRING'), points: HULL_BONUS.fullSweep });
   }
   lines.push({
     id: 'ships',
-    label: 'SHIPS REMAINING',
+    label: N_('SHIPS REMAINING'),
     detail: String(lives),
     points: HULL_BONUS.perLife * lives,
   });
   if (!game.deathsThisHull) {
-    lines.push({ id: 'intact', label: 'NO LOSSES', detail: 'HULL FLOWN CLEAN', points: HULL_BONUS.noLoss });
+    lines.push({ id: 'intact', label: N_('NO LOSSES'), detail: N_('HULL FLOWN CLEAN'), points: HULL_BONUS.noLoss });
   }
   lines.push({
     id: 'haul',
-    label: 'HAUL',
-    detail: haulLine(h),
+    label: N_('HAUL'),
+    get detail() { return haulLine(h); },
     points: Math.round(h.value * HULL_BONUS.haulPct),
   });
 
   return { lines, total: lines.reduce((a, l) => a + l.points, 0), killed, towers: total, pct, haul: h };
 }
 
-function haulLine(h) {
-  const bits = [h.coins + ' COINS'];
-  if (h.bars) bits.push(h.bars + ' BAR' + (h.bars > 1 ? 'S' : ''));
-  if (h.coffins) bits.push(h.coffins + ' COFFIN' + (h.coffins > 1 ? 'S' : ''));
-  if (h.treasures) bits.push(h.treasures + ' TREASURE' + (h.treasures > 1 ? 'S' : ''));
+export function haulLine(h) {
+  const bits = [tr('{n} COINS', { n: h.coins })];
+  if (h.bars) bits.push(h.bars > 1 ? tr('{n} BARS', { n: h.bars }) : tr('1 BAR'));
+  if (h.coffins) bits.push(h.coffins > 1 ? tr('{n} COFFINS', { n: h.coffins }) : tr('1 COFFIN'));
+  if (h.treasures) bits.push(h.treasures > 1 ? tr('{n} TREASURES', { n: h.treasures }) : tr('1 TREASURE'));
   return bits.join(' \u00b7 ');
 }
 
