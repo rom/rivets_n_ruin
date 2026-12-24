@@ -1,3 +1,5 @@
+import { N_ } from './i18n.js';
+
 const down = new Set();
 const pressed = new Set();
 
@@ -42,15 +44,15 @@ export const DEFAULT_MAP = {
 // to a typo. `start` is fixed for the same reason a lift has a door
 // button — it has to work when everything else has been broken.
 export const BINDABLE = [
-  ['left', 'MOVE LEFT'], ['right', 'MOVE RIGHT'],
-  ['up', 'MOVE UP'], ['down', 'MOVE DOWN'],
-  ['fire', 'FIRE'], ['jump', 'HYPERSPACE JUMP'],
-  ['secondary', 'ORDNANCE'], ['cycle', 'CYCLE ORDNANCE'],
-  ['arm1', 'ORDNANCE 1'], ['arm2', 'ORDNANCE 2'], ['arm3', 'ORDNANCE 3'],
-  ['pause', 'PAUSE'], ['restart', 'RESTART'], ['quit', 'QUIT RUN'],
-  ['shop', 'ARMOURER'], ['board', 'LEADERBOARD'], ['help', 'HELP'],
-  ['options', 'SETTINGS'], ['mute', 'MUTE'], ['tune', 'NEXT TUNE'],
-  ['coop', 'CO-OP'],
+  ['left', N_('MOVE LEFT')], ['right', N_('MOVE RIGHT')],
+  ['up', N_('MOVE UP')], ['down', N_('MOVE DOWN')],
+  ['fire', N_('FIRE')], ['jump', N_('HYPERSPACE JUMP')],
+  ['secondary', N_('ORDNANCE')], ['cycle', N_('CYCLE ORDNANCE')],
+  ['arm1', N_('ORDNANCE 1')], ['arm2', N_('ORDNANCE 2')], ['arm3', N_('ORDNANCE 3')],
+  ['pause', N_('PAUSE')], ['restart', N_('RESTART')], ['quit', N_('QUIT RUN')],
+  ['shop', N_('ARMOURER')], ['board', N_('LEADERBOARD')], ['help', N_('HELP')],
+  ['options', N_('SETTINGS')], ['mute', N_('MUTE')], ['tune', N_('NEXT TUNE')],
+  ['coop', N_('CO-OP')],
 ];
 const FIXED = new Set(['start', 'yes', 'no', 'wipe', 'wipeall']);
 

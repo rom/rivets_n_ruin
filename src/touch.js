@@ -13,6 +13,7 @@
 
 import { VIEW_W, FIELD_H, HUD_Y, COL } from './config.js';
 import { touchHeld } from './input.js';
+import { N_, t } from './i18n.js';
 
 // Thumbs are not mice. Apple and Google both land on about 44 device-
 // independent pixels as the smallest comfortable target.
@@ -39,16 +40,16 @@ export const PADS = [
   { id: 'down', action: 'down', when: 'play', shape: 'pad', x: 96, y: 294, w: 48, h: 52, glyph: 'v' },
 
   // --- weapons, bottom right, under the other thumb
-  { id: 'fire', action: 'fire', when: 'play', shape: 'round', x: 574, y: 268, r: 36, glyph: 'FIRE' },
-  { id: 'secondary', action: 'secondary', when: 'play', shape: 'round', x: 492, y: 222, r: 28, glyph: 'ORD' },
-  { id: 'cycle', action: 'cycle', when: 'play', shape: 'round', x: 568, y: 178, r: 25, glyph: 'CYC' },
-  { id: 'jump', action: 'jump', when: 'play', shape: 'round', x: 470, y: 300, r: 28, glyph: 'JMP' },
+  { id: 'fire', action: 'fire', when: 'play', shape: 'round', x: 574, y: 268, r: 36, glyph: N_('FIRE') },
+  { id: 'secondary', action: 'secondary', when: 'play', shape: 'round', x: 492, y: 222, r: 28, glyph: N_('ORD') },
+  { id: 'cycle', action: 'cycle', when: 'play', shape: 'round', x: 568, y: 178, r: 25, glyph: N_('CYC') },
+  { id: 'jump', action: 'jump', when: 'play', shape: 'round', x: 470, y: 300, r: 28, glyph: N_('JMP') },
 
   // --- the ones that must work wherever you are. A phone has no Escape
   // key, so the pause button is on every screen including the menus.
-  { id: 'start', action: 'start', when: 'menu', shape: 'wide', x: 320, y: 298, w: 184, h: 50, glyph: 'START' },
-  { id: 'pause', action: 'pause', when: 'always', shape: 'round', x: 604, y: 42, r: 25, glyph: 'II' },
-  { id: 'options', action: 'options', when: 'menu', shape: 'round', x: 36, y: 42, r: 25, glyph: 'SET' },
+  { id: 'start', action: 'start', when: 'menu', shape: 'wide', x: 320, y: 298, w: 184, h: 50, glyph: N_('START') },
+  { id: 'pause', action: 'pause', when: 'always', shape: 'round', x: 596, y: 42, r: 25, glyph: 'II' },
+  { id: 'options', action: 'options', when: 'menu', shape: 'round', x: 36, y: 42, r: 25, glyph: N_('SET') },
 ];
 
 // Which controls belong on screen in this game state. Flying gets the
@@ -124,7 +125,7 @@ export function drawPads(ctx, state, dim = null) {
     ctx.globalAlpha = off ? 0.3 : (lit ? 1 : 0.75);
     const big = b.glyph.length <= 2;
     ctx.font = `bold ${big ? 17 : 11}px ui-monospace, Menlo, monospace`;
-    ctx.fillText(b.glyph, b.x, b.y + (big ? 1 : 0));
+    ctx.fillText(t(b.glyph), b.x, b.y + (big ? 1 : 0));
     ctx.globalAlpha = 1;
   }
   ctx.restore();

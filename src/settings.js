@@ -6,47 +6,48 @@
 // means — adding one is an entry in this list.
 
 import { DIFFICULTY, LEVELS, SCHEMES, applyScheme } from './config.js';
+import { N_, t } from './i18n.js';
 
 const KEY = 'rnr.settings';
 
 // Index 0 is the historical behaviour, so a save written before this
 // setting existed reads as FIXED rather than silently reshuffling the
 // campaign somebody was learning.
-export const LAYOUTS = ['FIXED', 'SHUFFLED'];
-export const TOUCH_MODES = ['AUTO', 'ON', 'OFF'];
+export const LAYOUTS = [N_('FIXED'), N_('SHUFFLED')];
+export const TOUCH_MODES = [N_('AUTO'), N_('ON'), N_('OFF')];
 
 // Grouped only for the heading the screen shows; the list is still flat,
 // because a group is a label and not a structure.
-export const GROUPS = ['AUDIO', 'GAME', 'ACCESSIBILITY', 'PICTURE'];
+export const GROUPS = [N_('AUDIO'), N_('GAME'), N_('ACCESSIBILITY'), N_('PICTURE')];
 
 export const DEFS = [
-  { id: 'music', group: 'AUDIO', label: 'MUSIC', kind: 'bool', def: true,
-    help: 'The score. Off leaves sound effects alone.' },
-  { id: 'sfx', group: 'AUDIO', label: 'SOUND EFFECTS', kind: 'bool', def: true,
-    help: 'Guns, impacts, explosions, pickups.' },
-  { id: 'volume', group: 'AUDIO', label: 'MASTER VOLUME', kind: 'range', def: 85, min: 0, max: 100, step: 5,
-    help: 'Overall output level.' },
-  { id: 'tune', group: 'AUDIO', label: 'TUNE', kind: 'tune', def: 0,
-    help: 'Each hull picks its own unless you override it here.' },
-  { id: 'difficulty', group: 'GAME', label: 'DIFFICULTY', kind: 'difficulty', def: 1,
-    help: 'Takes effect on the next run. Harder settings score more.' },
-  { id: 'startHull', group: 'GAME', label: 'START HULL', kind: 'hull', def: 0,
-    help: 'Begin on any hull you have reached. Earlier refits are credited.' },
-  { id: 'demo', group: 'GAME', label: 'ATTRACT DEMO', kind: 'bool', def: true,
-    help: 'Plays itself after two minutes idle. Any key stops it.' },
+  { id: 'music', group: 'AUDIO', label: N_('MUSIC'), kind: 'bool', def: true,
+    help: N_('The score. Off leaves sound effects alone.') },
+  { id: 'sfx', group: 'AUDIO', label: N_('SOUND EFFECTS'), kind: 'bool', def: true,
+    help: N_('Guns, impacts, explosions, pickups.') },
+  { id: 'volume', group: 'AUDIO', label: N_('MASTER VOLUME'), kind: 'range', def: 85, min: 0, max: 100, step: 5,
+    help: N_('Overall output level.') },
+  { id: 'tune', group: 'AUDIO', label: N_('TUNE'), kind: 'tune', def: 0,
+    help: N_('Each hull picks its own unless you override it here.') },
+  { id: 'difficulty', group: 'GAME', label: N_('DIFFICULTY'), kind: 'difficulty', def: 1,
+    help: N_('Takes effect on the next run. Harder settings score more.') },
+  { id: 'startHull', group: 'GAME', label: N_('START HULL'), kind: 'hull', def: 0,
+    help: N_('Begin on any hull you have reached. Earlier refits are credited.') },
+  { id: 'demo', group: 'GAME', label: N_('ATTRACT DEMO'), kind: 'bool', def: true,
+    help: N_('Plays itself after two minutes idle. Any key stops it.') },
   // AUTO is the honest default: a phone gets the buttons, a desktop does
   // not, and nobody has to find a setting to play at all. ON is for a
   // touchscreen laptop, where the browser reports a keyboard and a
   // player may still want to use the glass.
-  { id: 'touch', group: 'GAME', label: 'ON-SCREEN CONTROLS', kind: 'touch', def: 0,
-    help: 'AUTO shows them on a touchscreen. ON always, OFF never.' },
+  { id: 'touch', group: 'GAME', label: N_('ON-SCREEN CONTROLS'), kind: 'touch', def: 0,
+    help: N_('AUTO shows them on a touchscreen. ON always, OFF never.') },
   // Terrain is generated from a seed per hull, so with this off a hull is
   // the same corridor every time — which is what makes it learnable, and
   // what makes two scores on it comparable. On, each run folds a seed of
   // its own in and the layouts are new, which is the other thing a player
   // might want from the same campaign.
-  { id: 'shuffle', group: 'GAME', label: 'HULL LAYOUTS', kind: 'layout', def: 0,
-    help: 'FIXED is the same hull every run, and learnable. SHUFFLED redraws every layout per run.' },
+  { id: 'shuffle', group: 'GAME', label: N_('HULL LAYOUTS'), kind: 'layout', def: 0,
+    help: N_('FIXED is the same hull every run, and learnable. SHUFFLED redraws every layout per run.') },
   // --- accessibility.
   //
   // Each of these removes a specific barrier rather than making the game
@@ -54,41 +55,43 @@ export const DEFS = [
   // are off by default because a default that changes how the game looks
   // or plays for everyone is not an accessibility setting, it is a
   // redesign.
-  { id: 'autofire', group: 'ACCESSIBILITY', label: 'AUTO FIRE', kind: 'bool', def: false,
-    help: 'Guns fire on their own. No key to hold down for a whole run.' },
-  { id: 'gameSpeed', group: 'ACCESSIBILITY', label: 'GAME SPEED', kind: 'range',
+  { id: 'autofire', group: 'ACCESSIBILITY', label: N_('AUTO FIRE'), kind: 'bool', def: false,
+    help: N_('Guns fire on their own. No key to hold down for a whole run.') },
+  { id: 'gameSpeed', group: 'ACCESSIBILITY', label: N_('GAME SPEED'), kind: 'range',
     def: 100, min: 50, max: 100, step: 10,
-    help: 'Slows everything evenly. More thinking time; the clock slows with it.' },
-  { id: 'reduceFlash', group: 'ACCESSIBILITY', label: 'REDUCE FLASHING', kind: 'bool', def: false,
-    help: 'Damps the full-screen flashes, and stops the score pulsing.' },
-  { id: 'contrast', group: 'ACCESSIBILITY', label: 'HIGH CONTRAST', kind: 'bool', def: false,
-    help: 'Outlines incoming fire and hazards, and brightens the HUD.' },
-  { id: 'aimLine', group: 'ACCESSIBILITY', label: 'FIRING LINE', kind: 'bool', def: false,
-    help: 'A faint line along the ship\'s line of fire, so aim needs no guessing.' },
-  { id: 'scheme', group: 'PICTURE', label: 'COLOUR SCHEME', kind: 'scheme', def: 0,
-    help: 'The instrument palette: the HUD, the menus and the frames. Not the hull.' },
-  { id: 'radar', group: 'PICTURE', label: 'RADAR STRIP', kind: 'bool', def: true,
-    help: 'The map across the top: guns, loot, minibosses, the boss.' },
-  { id: 'bloom', group: 'PICTURE', label: 'BLOOM', kind: 'bool', def: true,
-    help: 'Glow around bright things. Off is cheaper on a slow machine.' },
-  { id: 'scanlines', group: 'PICTURE', label: 'CRT SCANLINES', kind: 'bool', def: true,
-    help: 'The vignette and scanline overlay.' },
-  { id: 'shake', group: 'PICTURE', label: 'SCREEN SHAKE', kind: 'bool', def: true,
-    help: 'Camera kick on impacts and explosions.' },
-  { id: 'foreground', group: 'PICTURE', label: 'FOREGROUND LAYER', kind: 'bool', def: true,
-    help: 'Girders and cables passing in front of the ship.' },
-  { id: 'damageNumbers', group: 'PICTURE', label: 'SHOW PICKUP TOASTS', kind: 'bool', def: true,
-    help: 'The line naming what a pickup just did.' },
+    help: N_('Slows everything evenly. More thinking time; the clock slows with it.') },
+  { id: 'reduceFlash', group: 'ACCESSIBILITY', label: N_('REDUCE FLASHING'), kind: 'bool', def: false,
+    help: N_('Damps the full-screen flashes, and stops the score pulsing.') },
+  { id: 'contrast', group: 'ACCESSIBILITY', label: N_('HIGH CONTRAST'), kind: 'bool', def: false,
+    help: N_('Outlines incoming fire and hazards, and brightens the HUD.') },
+  { id: 'aimLine', group: 'ACCESSIBILITY', label: N_('FIRING LINE'), kind: 'bool', def: false,
+    help: N_('A faint line along the ship\'s line of fire, so aim needs no guessing.') },
+  { id: 'scheme', group: 'PICTURE', label: N_('COLOUR SCHEME'), kind: 'scheme', def: 0,
+    help: N_('The instrument palette: the HUD, the menus and the frames. Not the hull.') },
+  { id: 'radar', group: 'PICTURE', label: N_('RADAR STRIP'), kind: 'bool', def: true,
+    help: N_('The map across the top: guns, loot, minibosses, the boss.') },
+  { id: 'bloom', group: 'PICTURE', label: N_('BLOOM'), kind: 'bool', def: true,
+    help: N_('Glow around bright things. Off is cheaper on a slow machine.') },
+  { id: 'scanlines', group: 'PICTURE', label: N_('CRT SCANLINES'), kind: 'bool', def: true,
+    help: N_('The vignette and scanline overlay.') },
+  { id: 'shake', group: 'PICTURE', label: N_('SCREEN SHAKE'), kind: 'bool', def: true,
+    help: N_('Camera kick on impacts and explosions.') },
+  { id: 'foreground', group: 'PICTURE', label: N_('FOREGROUND LAYER'), kind: 'bool', def: true,
+    help: N_('Girders and cables passing in front of the ship.') },
+  { id: 'damageNumbers', group: 'PICTURE', label: N_('SHOW PICKUP TOASTS'), kind: 'bool', def: true,
+    help: N_('The line naming what a pickup just did.') },
 ];
 
 const state = {};
 
 function load() {
   for (const d of DEFS) state[d.id] = d.def;
+  state.lang = '';      // en | sv | '' = as the browser; the flags set it
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return;
     const saved = JSON.parse(raw);
+    if (typeof saved.lang === 'string') state.lang = saved.lang;
     for (const d of DEFS) {
       if (saved[d.id] === undefined) continue;
       // Validate rather than trust: a hand-edited or stale entry should not
@@ -133,6 +136,13 @@ export function set(id, value) {
   for (const fn of listeners) fn(id, value);
 }
 
+// The language is not a row on the screen, so it is not in DEFS and a
+// reset leaves it alone.
+export function setLangChoice(code) {
+  state.lang = code;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode */ }
+}
+
 // Steps a setting by one notch in the given direction.
 //
 // `ctx` carries the bounds this module cannot know on its own: how many
@@ -175,21 +185,21 @@ export const onChange = (fn) => listeners.push(fn);
 
 // Renders a setting's current value as the screen should show it.
 export function display(d, tuneName) {
-  if (d.kind === 'bool') return state[d.id] ? 'ON' : 'OFF';
+  if (d.kind === 'bool') return state[d.id] ? t('ON') : t('OFF');
   if (d.kind === 'range') return String(state[d.id]);
   if (d.kind === 'tune') return tuneName || String(state[d.id]);
-  if (d.kind === 'difficulty') return DIFFICULTY[state[d.id]].name;
+  if (d.kind === 'difficulty') return t(DIFFICULTY[state[d.id]].name);
   if (d.kind === 'hull') {
     const i = Math.max(0, Math.min(LEVELS.length - 1, state[d.id] | 0));
     return LEVELS[i].name + '  ' + (i + 1) + '/' + LEVELS.length;
   }
-  if (d.kind === 'layout') return LAYOUTS[Math.max(0, Math.min(LAYOUTS.length - 1, state[d.id] | 0))];
+  if (d.kind === 'layout') return t(LAYOUTS[Math.max(0, Math.min(LAYOUTS.length - 1, state[d.id] | 0))]);
   if (d.kind === 'touch') {
-    return TOUCH_MODES[Math.max(0, Math.min(TOUCH_MODES.length - 1, state[d.id] | 0))];
+    return t(TOUCH_MODES[Math.max(0, Math.min(TOUCH_MODES.length - 1, state[d.id] | 0))]);
   }
   if (d.kind === 'scheme') {
     const i = Math.max(0, Math.min(SCHEMES.length - 1, state[d.id] | 0));
-    return `${SCHEMES[i].name}  ${i + 1}/${SCHEMES.length}`;
+    return `${t(SCHEMES[i].name)}  ${i + 1}/${SCHEMES.length}`;
   }
   return '';
 }

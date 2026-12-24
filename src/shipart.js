@@ -20,6 +20,7 @@
 
 import { PICKUP, COL } from './config.js';
 import { modLevel } from './shop.js';
+import { t as tr } from './i18n.js';
 
 // Eight airframes. Written as a table rather than eight functions so the
 // progression is legible as a progression: every column only goes up.
@@ -69,7 +70,7 @@ const ROMAN = [
   'XXIII', 'XXIV', 'XXV',
 ];
 export const markName = (levelIndex) =>
-  'MARK ' + ROMAN[Math.max(0, Math.min(ROMAN.length - 1, levelIndex | 0))];
+  tr('MARK') + ' ' + ROMAN[Math.max(0, Math.min(ROMAN.length - 1, levelIndex | 0))];
 
 function poly(ctx, pts) {
   ctx.beginPath();

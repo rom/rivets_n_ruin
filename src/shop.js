@@ -8,6 +8,7 @@
 
 import { PICKUP, ARMORY } from './config.js';
 import { saveHangar } from './hangar.js';
+import { N_, t } from './i18n.js';
 
 // A mod is one or more tiers. Most are a single fitting; the two that
 // change how the whole hull is flown — how far loot reaches and what it is
@@ -26,97 +27,97 @@ import { saveHangar } from './hangar.js';
 // out of your way for rather than a number that accumulates by playing.
 export const MODS = {
   magnet: {
-    name: 'LODESTONE',
+    name: N_('LODESTONE'),
     from: 0,
     tiers: [
-      { cost: 900, mul: 2, blurb: 'Pickups and coins pull toward you from twice as far.' },
-      { cost: 1800, mul: 3.2, blurb: 'Reach again by half. Loot comes to you across a gap.' },
-      { cost: 3200, mul: 4.8, blurb: 'If it is on your screen, it is already yours.' },
+      { cost: 900, mul: 2, blurb: N_('Pickups and coins pull toward you from twice as far.') },
+      { cost: 1800, mul: 3.2, blurb: N_('Reach again by half. Loot comes to you across a gap.') },
+      { cost: 3200, mul: 4.8, blurb: N_('If it is on your screen, it is already yours.') },
     ],
   },
   plating: {
-    name: 'ABLATIVE PLATING',
+    name: N_('ABLATIVE PLATING'),
     from: 2,
-    tiers: [{ cost: 1200, blurb: 'Hull scrapes cost 40% less shield.' }],
+    tiers: [{ cost: 1200, blurb: N_('Hull scrapes cost 40% less shield.') }],
   },
   autoloader: {
-    name: 'AUTOLOADER',
+    name: N_('AUTOLOADER'),
     from: 3,
-    tiers: [{ cost: 1000, blurb: 'Ordnance reloads 35% faster.' }],
+    tiers: [{ cost: 1000, blurb: N_('Ordnance reloads 35% faster.') }],
   },
   scavenger: {
-    name: 'SCAVENGER RIG',
+    name: N_('SCAVENGER RIG'),
     from: 0,
     tiers: [
-      { cost: 1100, mul: 2, blurb: 'Coins, bars, coffins and treasure are worth double.' },
-      { cost: 2200, mul: 2.8, blurb: 'Everything you pick up is worth 2.8x.' },
-      { cost: 3800, mul: 3.6, blurb: 'A picked-clean hull pays more than the boss on it.' },
+      { cost: 1100, mul: 2, blurb: N_('Coins, bars, coffins and treasure are worth double.') },
+      { cost: 2200, mul: 2.8, blurb: N_('Everything you pick up is worth 2.8x.') },
+      { cost: 3800, mul: 3.6, blurb: N_('A picked-clean hull pays more than the boss on it.') },
     ],
   },
   afterburner: {
-    name: 'AFTERBURNER',
+    name: N_('AFTERBURNER'),
     from: 1,
-    tiers: [{ cost: 1300, blurb: '+40 top speed and quicker acceleration.' }],
+    tiers: [{ cost: 1300, blurb: N_('+40 top speed and quicker acceleration.') }],
   },
   reclaimer: {
-    name: 'RECLAIMER',
+    name: N_('RECLAIMER'),
     from: 4,
-    tiers: [{ cost: 1500, blurb: 'Keep one gun level when a ship is lost.' }],
+    tiers: [{ cost: 1500, blurb: N_('Keep one gun level when a ship is lost.') }],
   },
 
   // --- frames and systems. These change what the ship *is* rather than
   // what a number on it says, and every one of them is visible on the hull.
   mount: {
-    name: 'EXTRA MOUNT',
+    name: N_('EXTRA MOUNT'),
     from: 5,
     tiers: [
-      { cost: 1600, blurb: 'A third gun rail: one more level of speed and spread.' },
-      { cost: 3000, blurb: 'A fourth rail. The nose is mostly gun now.' },
+      { cost: 1600, blurb: N_('A third gun rail: one more level of speed and spread.') },
+      { cost: 3000, blurb: N_('A fourth rail. The nose is mostly gun now.') },
     ],
   },
   drone: {
-    name: 'DRONE WING',
+    name: N_('DRONE WING'),
     from: 9,
     currency: 'bars',
     tiers: [
-      { cost: 10, blurb: 'An escort drone flies your wing and fires with you.' },
-      { cost: 18, blurb: 'A second drone, on the other wing.' },
+      { cost: 10, blurb: N_('An escort drone flies your wing and fires with you.') },
+      { cost: 18, blurb: N_('A second drone, on the other wing.') },
     ],
   },
   pointdef: {
-    name: 'POINT DEFENCE',
+    name: N_('POINT DEFENCE'),
     from: 11,
     currency: 'bars',
-    tiers: [{ cost: 12, blurb: 'Shoots down enemy missiles that get close. Automatic.' }],
+    tiers: [{ cost: 12, blurb: N_('Shoots down enemy missiles that get close. Automatic.') }],
   },
   regen: {
-    name: 'CELL REGENERATOR',
+    name: N_('CELL REGENERATOR'),
     from: 7,
     currency: 'bars',
     tiers: [
-      { cost: 8, mul: 2.5, blurb: 'The shield comes back on its own, slowly.' },
-      { cost: 16, mul: 6, blurb: 'The shield comes back on its own, rather less slowly.' },
+      { cost: 8, mul: 2.5, blurb: N_('The shield comes back on its own, slowly.') },
+      { cost: 16, mul: 6, blurb: N_('The shield comes back on its own, rather less slowly.') },
     ],
   },
   rear: {
-    name: 'REAR BATTERY',
+    name: N_('REAR BATTERY'),
     from: 6,
-    tiers: [{ cost: 1800, blurb: 'A gun on the tail. Fires behind you, on its own.' }],
+    tiers: [{ cost: 1800, blurb: N_('A gun on the tail. Fires behind you, on its own.') }],
   },
   lance: {
-    name: 'SPINAL LANCE',
+    name: N_('SPINAL LANCE'),
     from: 16,
     currency: 'bars',
     tiers: [
-      { cost: 14, blurb: 'A beam down the centreline that goes through things.' },
-      { cost: 26, blurb: 'A heavier beam, more often.' },
+      { cost: 14, blurb: N_('A beam down the centreline that goes through things.') },
+      { cost: 26, blurb: N_('A heavier beam, more often.') },
     ],
   },
   siege: {
-    name: 'SIEGE FRAME',
+    name: N_('SIEGE FRAME'),
     from: 13,
     currency: 'bars',
-    tiers: [{ cost: 15, blurb: '+60 maximum shield and heavier plating. Slower to turn.' }],
+    tiers: [{ cost: 15, blurb: N_('+60 maximum shield and heavier plating. Slower to turn.') }],
   },
 };
 
@@ -134,8 +135,8 @@ export const maxLevel = (id) => MODS[id].tiers.length;
 // The display name, with its tier when a mod has more than one.
 export function modName(id, level) {
   const m = MODS[id];
-  if (m.tiers.length === 1) return m.name;
-  return m.name + ' ' + ROMAN[Math.max(1, level)];
+  if (m.tiers.length === 1) return t(m.name);
+  return t(m.name) + ' ' + ROMAN[Math.max(1, level)];
 }
 
 // What a mod's numeric effect is at the level fitted, or 1 when unfitted.
@@ -148,18 +149,18 @@ function modMul(game, id) {
 // Priced so a careful hull funds roughly one good purchase. Upgrades get
 // dearer each time so the shop cannot simply be drained into one stat.
 export const ITEMS = [
-  { id: 'gunspeed', name: 'GUN SPEED', base: 420, step: 180,
-    blurb: 'One more level of fire rate.',
+  { id: 'gunspeed', name: N_('GUN SPEED'), base: 420, step: 180,
+    blurb: N_('One more level of fire rate.'),
     can: (p) => p.gunSpeed < p.gunCap,
     buy: (p) => { p.gunSpeed++; },
     owned: (p) => p.gunSpeed, max: (p) => p.gunCap },
-  { id: 'gunblaze', name: 'GUN SPREAD', base: 420, step: 180,
-    blurb: 'One more mirrored pair of barrels.',
+  { id: 'gunblaze', name: N_('GUN SPREAD'), base: 420, step: 180,
+    blurb: N_('One more mirrored pair of barrels.'),
     can: (p) => p.gunBlaze < p.gunCap,
     buy: (p) => { p.gunBlaze++; },
     owned: (p) => p.gunBlaze, max: (p) => p.gunCap },
-  { id: 'shield', name: 'HULL PLATING', base: 500, step: 200,
-    blurb: '+25 maximum shield, filled.',
+  { id: 'shield', name: N_('HULL PLATING'), base: 500, step: 200,
+    blurb: N_('+25 maximum shield, filled.'),
     // Against the upgrade bonus, not against shieldMax: the refit pushes
     // shieldMax past any absolute ceiling within a few hulls, and this row
     // was unbuyable from the fourth hull on because of it.
@@ -175,33 +176,33 @@ export const ITEMS = [
   // Not 'magnet': that is the Lodestone mod's id, and a shop row list that
   // holds two different things under one id hands the wrong one to anything
   // that looks a row up rather than indexing it.
-  { id: 'coils', name: 'TRACTOR COILS', base: 600, step: 300,
-    blurb: 'Pull loot in from further away.',
+  { id: 'coils', name: N_('TRACTOR COILS'), base: 600, step: 300,
+    blurb: N_('Pull loot in from further away.'),
     can: (p) => (p.magnetLevel || 0) < PICKUP.magnetLevels.length - 1,
     buy: (p) => { p.magnetLevel = (p.magnetLevel || 0) + 1; },
     owned: (p) => p.magnetLevel || 0, max: () => PICKUP.magnetLevels.length - 1 },
-  { id: 'life', name: 'SPARE SHIP', base: 1400, step: 700,
-    blurb: 'One more ship in the hangar.',
+  { id: 'life', name: N_('SPARE SHIP'), base: 1400, step: 700,
+    blurb: N_('One more ship in the hangar.'),
     can: (p) => p.lives < PICKUP.maxLives,
     buy: (p) => { p.lives++; },
     owned: (p) => p.lives, max: () => PICKUP.maxLives },
-  { id: 'bomb', name: 'BOMBS', base: 180, step: 40,
-    blurb: 'Two more bombs.',
+  { id: 'bomb', name: N_('BOMBS'), base: 180, step: 40,
+    blurb: N_('Two more bombs.'),
     can: (p) => p.ammo.bomb < ARMORY.bomb.maxAmmo,
     buy: (p) => { p.ammo.bomb = Math.min(ARMORY.bomb.maxAmmo, p.ammo.bomb + 2); },
     owned: (p) => p.ammo.bomb, max: () => ARMORY.bomb.maxAmmo },
-  { id: 'grenade', name: 'GRENADES', base: 150, step: 35,
-    blurb: 'Three more grenades.',
+  { id: 'grenade', name: N_('GRENADES'), base: 150, step: 35,
+    blurb: N_('Three more grenades.'),
     can: (p) => p.ammo.grenade < ARMORY.grenade.maxAmmo,
     buy: (p) => { p.ammo.grenade = Math.min(ARMORY.grenade.maxAmmo, p.ammo.grenade + 3); },
     owned: (p) => p.ammo.grenade, max: () => ARMORY.grenade.maxAmmo },
-  { id: 'mine', name: 'SPIKE MINES', base: 200, step: 45,
-    blurb: 'Two more mines. Dropped behind you, for whatever is following.',
+  { id: 'mine', name: N_('SPIKE MINES'), base: 200, step: 45,
+    blurb: N_('Two more mines. Dropped behind you, for whatever is following.'),
     can: (p) => p.ammo.mine < ARMORY.mine.maxAmmo,
     buy: (p) => { p.ammo.mine = Math.min(ARMORY.mine.maxAmmo, p.ammo.mine + 2); },
     owned: (p) => p.ammo.mine, max: () => ARMORY.mine.maxAmmo },
-  { id: 'missile', name: 'MISSILES', base: 260, step: 60,
-    blurb: 'Two more homing missiles.',
+  { id: 'missile', name: N_('MISSILES'), base: 260, step: 60,
+    blurb: N_('Two more homing missiles.'),
     can: (p) => p.ammo.missile < ARMORY.missile.maxAmmo,
     buy: (p) => { p.ammo.missile = Math.min(ARMORY.missile.maxAmmo, p.ammo.missile + 2); },
     owned: (p) => p.ammo.missile, max: () => ARMORY.missile.maxAmmo },
@@ -212,7 +213,7 @@ export const ITEMS = [
 export function rows(game) {
   const p = game.player;
   const out = ITEMS.map((it) => ({
-    kind: 'item', id: it.id, name: it.name, blurb: it.blurb,
+    kind: 'item', id: it.id, name: t(it.name), blurb: t(it.blurb),
     cost: price(game, it), affordable: false,
     detail: `${it.owned(p)}/${it.max(p)}`,
     available: it.can(p),
@@ -228,11 +229,11 @@ export function rows(game) {
       kind: 'mod',
       id,
       name: modName(id, lvl + 1),
-      blurb: tier.blurb,
+      blurb: t(tier.blurb),
       cost: tier.cost,
       currency: m.currency || 'coins',
       affordable: false,
-      detail: m.tiers.length > 1 ? `MOD ${lvl}/${m.tiers.length}` : 'MOD',
+      detail: m.tiers.length > 1 ? `${t('MOD')} ${lvl}/${m.tiers.length}` : t('MOD'),
       available: true,
     });
   }
@@ -276,7 +277,7 @@ export function buy(game, row) {
     spend(game, currency, row.cost);
     applyMods(game);
     saveHangar(game);
-    return 'FITTED ' + row.name;
+    return t('FITTED {name}', { name: row.name });
   }
 
   const it = ITEMS.find((x) => x.id === row.id);
@@ -286,7 +287,7 @@ export function buy(game, row) {
   game.bought = game.bought || {};
   game.bought[it.id] = (game.bought[it.id] || 0) + 1;
   saveHangar(game);     // the coins are spent whatever happens to the run
-  return 'BOUGHT ' + it.name;
+  return t('BOUGHT {name}', { name: t(it.name) });
 }
 
 // Mods act by setting fields the rest of the game already reads, rather than

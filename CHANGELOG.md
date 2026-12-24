@@ -12,6 +12,13 @@ worth learning from.
 
 ## [Unreleased]
 
+### Added
+
+- **Swedish.** The game follows the browser's language, and two flags in
+  the top right corner of every menu switch between English and Swedish
+  at once. What the backend answers is translated in the client, so two
+  pilots in one co-op game can each have their own language.
+
 ## [1.2.0] — 2026-11-04
 
 ### Added

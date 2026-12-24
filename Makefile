@@ -21,7 +21,7 @@ EMBEDDED    := $(wildcard internal/adminui/page/*)
 # compiled into the binary, which checks that it EXISTS and nothing
 # about whether it parses — so it has to be in here, or a syntax error
 # in it ships and is found by whoever opens the tool.
-JSFILES     := $(wildcard src/*.js) $(wildcard internal/adminui/page/*.js)
+JSFILES     := $(wildcard src/*.js) $(wildcard src/lang/*.js) $(wildcard internal/adminui/page/*.js)
 GO          ?= go
 NODE        ?= node
 

@@ -11,6 +11,7 @@ import {
   FIELD_TOP, FIELD_BOT, VIEW_W, APRON, clamp, CULL_MARGIN,
 } from './config.js';
 import { makePool } from './pool.js';
+import { N_ } from './i18n.js';
 import { drawMiniBody } from './miniart.js';
 import { enemyShots, fire } from './projectiles.js';
 import { explode, sparks, addLight } from './particles.js';
@@ -27,25 +28,25 @@ const OUTRUN_BY = 320;
 
 export const KINDS = {
   hauler: {
-    name: 'ORE HAULER', hp: 70, score: 2400, r: 30,
+    name: N_('ORE HAULER'), hp: 70, score: 2400, r: 30,
     speed: 54, cycle: 1.5, bullets: 9, bulletSpeed: 150,
     // Slow and fat, sheds coins as it is damaged. The easy one.
     bleeds: true, colour: '#d9a62e',
   },
   cutter: {
-    name: 'ARC CUTTER', hp: 95, score: 3200, r: 26,
+    name: N_('ARC CUTTER'), hp: 95, score: 3200, r: 26,
     speed: 128, cycle: 1.15, bullets: 5, bulletSpeed: 230,
     // Keeps pace with you and fires tight aimed spreads.
     tracks: true, colour: '#4fd0e8',
   },
   bulwark: {
-    name: 'BULWARK', hp: 150, score: 4200, r: 34,
+    name: N_('BULWARK'), hp: 150, score: 4200, r: 34,
     speed: 72, cycle: 1.3, bullets: 14, bulletSpeed: 170,
     // Radial walls and a lot of health. Expensive to stop for.
     radial: true, colour: '#b45ce0',
   },
   harrier: {
-    name: 'HARRIER PACK', hp: 120, score: 3800, r: 24,
+    name: N_('HARRIER PACK'), hp: 120, score: 3800, r: 24,
     speed: 190, cycle: 0.9, bullets: 4, bulletSpeed: 255,
     // Fast, and calls escorts while it runs rings around you.
     tracks: true, escorts: true, colour: '#e8434f',

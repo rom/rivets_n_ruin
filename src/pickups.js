@@ -11,6 +11,7 @@ import { makePool } from './pool.js';
 import { award } from './score.js';
 import { pointBlocked } from './level.js';
 import { sparks } from './particles.js';
+import { t as tr } from './i18n.js';
 
 export const TREASURES = Object.keys(PICKUP.treasure);
 
@@ -308,7 +309,7 @@ function collect(game, p) {
     award(game, Math.round(t.value * mul));
     haul(game, p.kind, Math.round(t.value * mul), Math.round(t.coins * mul));
     game.onHaul?.(p.kind);
-    game.toast = { text: t.label + '  +' + t.value, kind: p.kind, t: 2.4 };
+    game.toast = { text: tr(t.label) + '  +' + t.value, kind: p.kind, t: 2.4 };
     sparks(p.x, p.y, 0, -1, 18, t.colour);
     game.onPickup?.(p.kind);
     return;
@@ -321,7 +322,7 @@ function collect(game, p) {
       award(game, v);
       haul(game, 'goldbar', v, Math.round(PICKUP.barCoins * m));
       game.onHaul?.('goldbar');
-      label = 'GOLD BAR  +' + v;
+      label = tr('GOLD BAR') + '  +' + v;
       break;
     }
     case 'coin': {
@@ -337,20 +338,20 @@ function collect(game, p) {
       award(game, v);
       haul(game, 'coffin', v, Math.round(PICKUP.coffinCoins * m));
       game.onHaul?.('coffin');
-      label = 'GOLD COFFIN  +' + v;
+      label = tr('GOLD COFFIN') + '  +' + v;
       break;
     }
     case 'shield':
       pl.shield = Math.min(pl.shieldMax, pl.shield + PICKUP.shieldRefill);
-      label = 'SHIELDS REFILLED';
+      label = tr('SHIELDS REFILLED');
       break;
     case 'life':
       if (pl.lives < PICKUP.maxLives) {
         pl.lives++;
-        label = 'LIFESAVER  +1 SHIP';
+        label = tr('LIFESAVER  +1 SHIP');
       } else {
         award(game, 500);
-        label = 'LIFESAVER  +500';
+        label = tr('LIFESAVER  +500');
       }
       break;
     case 'healthbar':
@@ -360,7 +361,7 @@ function collect(game, p) {
         pl.shieldBonus = (pl.shieldBonus || 0) + add;
         pl.shieldMax += add;
         pl.shield = Math.min(pl.shieldMax, pl.shield + add);
-        label = 'HEALTHBAR  MAX ' + pl.shieldMax;
+        label = tr('HEALTHBAR  MAX {n}', { n: pl.shieldMax });
       } else {
         // Every upgrade fitted. Said as points, like the lifesaver does:
         // this read "HEALTHBAR FULL", which sounds like a full shield
@@ -368,29 +369,29 @@ function collect(game, p) {
         // hulls out of twenty-five.
         pl.shield = pl.shieldMax;
         award(game, 300);
-        label = 'HEALTHBAR  +300';
+        label = tr('HEALTHBAR  +300');
       }
       break;
     case 'gunspeed':
       if (pl.gunSpeed < pl.gunCap) {
         pl.gunSpeed++;
-        label = 'GUNSPEED  ' + pl.gunSpeed + '/' + pl.gunCap;
+        label = tr('GUNSPEED') + '  ' + pl.gunSpeed + '/' + pl.gunCap;
       } else {
         award(game, 300);
-        label = 'GUNSPEED  MAX';
+        label = tr('GUNSPEED') + '  MAX';
       }
       break;
     case 'gunblaze':
       if (pl.gunBlaze < pl.gunCap) {
         pl.gunBlaze++;
-        label = 'GUNBLAZE  ' + pl.gunBlaze + '/' + pl.gunCap;
+        label = tr('GUNBLAZE') + '  ' + pl.gunBlaze + '/' + pl.gunCap;
       } else {
         award(game, 300);
-        label = 'GUNBLAZE  MAX';
+        label = tr('GUNBLAZE') + '  MAX';
       }
       break;
     default:
-      label = 'PICKUP';
+      label = tr('PICKUP');
   }
 
   game.toast = { text: label, kind: p.kind, t: 1.9 };
